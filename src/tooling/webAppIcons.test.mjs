@@ -39,6 +39,10 @@ function manifestFile(src) {
 
 test('index.html links a web app manifest', () => {
   assert.ok(manifestHref, 'no <link rel="manifest"> in index.html');
+  assert.match(
+    INDEX_HTML,
+    /<link[^>]+rel="manifest"[^>]+crossorigin="use-credentials"/,
+  );
 });
 
 test('iOS gets a raster home-screen icon', () => {
