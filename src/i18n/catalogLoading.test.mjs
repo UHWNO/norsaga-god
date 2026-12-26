@@ -233,7 +233,10 @@ test('the page keeps its waiting text hidden until then, logo and title shown', 
     /html\[data-locale-pending\] \[data-i18n\] \{\s*visibility: hidden;/,
   );
   const loader = html.slice(html.indexOf('<div id="loading-screen">'));
-  assert.match(loader, /<p class="loader-status" data-i18n>/);
+  assert.match(
+    loader,
+    /<p id="access-gate-status" class="loader-status" data-i18n>/,
+  );
   assert.doesNotMatch(loader.match(/<h2[^>]*>/)[0], /data-i18n/);
   assert.doesNotMatch(
     loader.match(/<span class="loader-logo[^>]*>/)[0],

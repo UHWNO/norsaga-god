@@ -165,8 +165,10 @@ test('root config keeps the standalone provider order', () => {
     standaloneProviders.indexOf('gemini-live-proxy'),
     standaloneProviders.indexOf('openai-realtime-proxy') + 1,
   );
+  // Access middleware must precede every provider on the private fork.
+  assert.equal(standaloneProviders[0], 'norsaga-server-access');
   assert.deepEqual(
-    standaloneProviders.filter((name) => name !== 'gemini-live-proxy'),
+    standaloneProviders.slice(1).filter((name) => name !== 'gemini-live-proxy'),
     providers
       .localProviderPlugins({ nominatimStorageDir })
       .map((plugin) => plugin.name),

@@ -1,5 +1,5 @@
 import test from 'node:test';
-import * as Cesium from 'cesium';
+import { bindRenderer } from '../../render/rendererOf.js';
 import assert from 'node:assert/strict';
 import {
   ENERGY_SOURCES,
@@ -263,43 +263,48 @@ test('layer selection, status filtering and destruction release scene resources 
   let click,
     flights = 0,
     handlers = 0;
-  const dataSources = new Set();
-  const C = {
-    ...Cesium,
-    ScreenSpaceEventHandler: class {
-      constructor() {
-        handlers++;
-      }
-      setInputAction(fn) {
-        click = fn;
-      }
-      destroy() {
-        handlers--;
-      }
-    },
-  };
-  const viewer = {
-    dataSources: {
-      add: (ds) => dataSources.add(ds),
-      remove: (ds) => dataSources.delete(ds),
-    },
-    scene: {
-      canvas: {},
-      requestRender() {},
-      pick() {
-        return { id: [...dataSources][0].entities.values[0] };
+  const drawSets = new Set();
+  const makeSet = (spec) => {
+    const set = {
+      spec,
+      items: [],
+      set(items) {
+        this.items = items;
       },
-    },
+      clear() {
+        this.items = [];
+      },
+      setOptions(next) {
+        Object.assign(this.spec, next);
+      },
+      dispose() {
+        drawSets.delete(this);
+      },
+    };
+    drawSets.add(set);
+    return set;
+  };
+  const viewer = {};
+  const release = bindRenderer(viewer, {
+    draw: { points: makeSet, shapes: makeSet },
     camera: {
       flyTo() {
         flights++;
       },
     },
-  };
+    frame: { requestRender() {} },
+  });
+  const input = () => ({
+    onClick(fn) {
+      handlers++;
+      click = fn;
+      return () => handlers--;
+    },
+  });
   const picking = {
     registerPickOwner() {},
     unregisterPickOwner() {},
-    resolvePickId: (p) => p.id.id,
+    resolvePickId: (p) => p.id,
   };
   const source = ENERGY_SOURCES[0];
   const records = [
@@ -312,7 +317,7 @@ test('layer selection, status filtering and destruction release scene resources 
   let finish;
   const layer = createOffshoreEnergyLayer({
     kind: 'oil',
-    cesium: C,
+    input,
     picking,
     feed: {
       getSnapshot: async () => ({
@@ -327,7 +332,7 @@ test('layer selection, status filtering and destruction release scene resources 
   await layer.update(viewer);
   assert.equal(layer.getStats().count, 1);
   assert.equal(handlers, 1);
-  click({ position: {} });
+  click({ hit: { id: [...drawSets][0].items[0].id } });
   assert.equal(layer.getReadout().selected.name, 'Operating');
   assert.equal(flights, 0);
   layer.setParams({ status: 'planned' });
@@ -339,10 +344,10 @@ test('layer selection, status filtering and destruction release scene resources 
   assert.equal(layer.getDiagnostics().entities, 0);
   assert.equal(handlers, 0);
   layer.destroy();
-  assert.equal(dataSources.size, 0);
+  assert.equal(drawSets.size, 0);
   const late = createOffshoreEnergyLayer({
     kind: 'oil',
-    cesium: C,
+    input,
     picking,
     feed: { getSnapshot: () => new Promise((resolve) => (finish = resolve)) },
   });
@@ -354,8 +359,9 @@ test('layer selection, status filtering and destruction release scene resources 
   assert.equal(await pending, false);
   assert.equal(late.getStats().count, 0);
   late.destroy();
-  assert.equal(dataSources.size, 0);
+  assert.equal(drawSets.size, 0);
   assert.equal(handlers, 0);
+  release();
 });
 
 test('repeated cached reads do not grow merged wind polygons or lose known point details', async () => {

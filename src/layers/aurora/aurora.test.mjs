@@ -302,49 +302,22 @@ test('raster keeps hemispheres and clips polar cells, wraps seam and skips zero 
   assert.ok(auroraColor(20)[3] >= 150);
 });
 function rendererFixture() {
-  class Resource {
-    constructor(options) {
-      Object.assign(this, options);
-      this.dead = false;
-    }
-    destroy() {
-      this.dead = true;
-    }
-    isDestroyed() {
-      return this.dead;
-    }
-  }
-  const material = new Resource({ uniforms: {} });
-  const materials = new Map(),
-    primitives = new Set();
-  const C = {
-    Material: {
-      DefaultImageId: 'default',
-      _materialCache: {
-        getMaterial: (type) => materials.get(type),
-        addMaterial: (type, value) => materials.set(type, value),
-      },
-      fromType: () => material,
-    },
-    Primitive: Resource,
-    GeometryInstance: Resource,
-    RectangleGeometry: Resource,
-    Rectangle: { fromDegrees: (...edges) => edges },
-    EllipsoidSurfaceAppearance: Resource,
-    BlendingState: { ALPHA_BLEND: {} },
-  };
-  const viewer = {
-    scene: {
-      requestRender() {},
-      primitives: {
-        add: (value) => {
-          primitives.add(value);
+  const fields = new Set();
+  const draw = {
+    field(spec) {
+      const field = {
+        spec,
+        dead: false,
+        update(patch) {
+          Object.assign(this.spec, patch);
         },
-        remove: (value) => {
-          primitives.delete(value);
-          value.destroy();
+        dispose() {
+          this.dead = true;
+          fields.delete(this);
         },
-      },
+      };
+      fields.add(field);
+      return field;
     },
   };
   const createCanvas = () => ({
@@ -353,43 +326,41 @@ function rendererFixture() {
       putImageData() {},
     }),
   });
-  return {
-    renderer: createAuroraRendering({ viewer, cesium: C, createCanvas }),
-    primitives,
-    material,
-  };
+  return { renderer: createAuroraRendering({ draw, createCanvas }), fields };
 }
-test('renderer updates a single owned primitive in place and fully releases texture resources', () => {
+test('renderer updates a single owned raster field in place and fully releases texture resources', () => {
   const f = rendererFixture();
   f.renderer.setSnapshot(snapshot());
-  const first = [...f.primitives][0],
-    image = f.material.uniforms.image;
+  const first = [...f.fields][0],
+    image = first.spec.image;
   f.renderer.setSnapshot(snapshot());
-  assert.equal([...f.primitives][0], first);
-  assert.notEqual(f.material.uniforms.image, image);
+  assert.equal([...f.fields][0], first);
+  assert.notEqual(first.spec.image, image);
+  assert.equal(first.spec.heightM, 80000);
+  f.renderer.setOpacity(0.45);
+  assert.equal(first.spec.alpha, 0.45);
   assert.equal(f.renderer.getDiagnostics().primitiveCount, 1);
   f.renderer.destroy();
   f.renderer.destroy();
-  assert.equal(f.primitives.size, 0);
+  assert.equal(f.fields.size, 0);
   assert.equal(first.dead, true);
-  assert.equal(f.material.dead, true);
   assert.equal(f.renderer.getDiagnostics().canvasBytes, 0);
   assert.equal(f.renderer.setSnapshot(snapshot()), false);
 });
-test('zero activity and aborted snapshots allocate no Cesium resources', () => {
+test('zero activity and aborted snapshots allocate no renderer resources', () => {
   const f = rendererFixture();
   f.renderer.setSnapshot(snapshot({ cells: [[0, 0, 0]] }));
-  assert.equal(f.primitives.size, 0);
+  assert.equal(f.fields.size, 0);
   const controller = new AbortController();
   controller.abort();
   assert.equal(
     f.renderer.setSnapshot(snapshot(), { signal: controller.signal }),
     false,
   );
-  assert.equal(f.primitives.size, 0);
+  assert.equal(f.fields.size, 0);
   f.renderer.setSnapshot(snapshot());
   f.renderer.setSnapshot(snapshot({ cells: [] }));
-  assert.equal(f.primitives.size, 0);
+  assert.equal(f.fields.size, 0);
 });
 
 test('a future Kp interval is explicitly labelled upcoming', async () => {
@@ -404,7 +375,8 @@ test('a future Kp interval is explicitly labelled upcoming', async () => {
 });
 
 test('workspace readout subscribers coexist with the data row and report source-preserving contrast changes', async () => {
-  let row = 0, workspace = 0;
+  let row = 0,
+    workspace = 0;
   const f = layerFixture(undefined, undefined, () => row++);
   const unsubscribe = f.layer.subscribeReadout(() => workspace++);
   f.layer.enable();

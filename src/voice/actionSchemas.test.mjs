@@ -115,7 +115,7 @@ test('the complete Realtime tool payload pins the manifest-generated layer relea
     // osm-places gains the facts they read as analyst fields.
     // resolve_area adds reach: a flight time, its aircraft, there and back.
     // set_layer_visibility adds "all".
-    'b1c4df37e0602959d525cef03b70479ea8f03871e8888b67c42fd2dc2325079c',
+    'ed27deafa4e638cd6bc27e84a48a0f42e91d70adb4f19c656523e6f90134ede9',
   );
 });
 
@@ -225,6 +225,11 @@ test('all legacy action arguments are byte-identical after removing the delibera
   // layerManifest.test.mjs; the two shipped right-rail panels are additive.
   const property = (name) =>
     legacy.find((tool) => tool.name === name).parameters.properties;
+  // NorSaga's Esri streets map is additive, as are its manifest layers.
+  assert.ok(property('set_map_stack').stack.enum.includes('esri-streets'));
+  property('set_map_stack').stack.enum = property(
+    'set_map_stack',
+  ).stack.enum.filter((id) => id !== 'esri-streets');
   delete property('analyst_query').show;
   delete property('analyst_query').spotlight;
   delete property('control_cockpit').voicePanel;

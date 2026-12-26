@@ -21,159 +21,112 @@ registerHooks({
 });
 const { IntelHUD } = await import('./hud.js');
 
-const EMPTY_CONTEXT = {
-  placeLabels: [],
-  streetLabels: [],
-  nearbyPlaceLabels: [],
-  enabledLayerLabels: [],
-  feedProvenance: { overall: null, layers: [] },
-};
-
-function fixture(
-  t,
-  context = EMPTY_CONTEXT,
-  summary = 'God s Eye View unavailable',
-) {
+// The v0.4 HUD has an offline place line and a separate factual feed line.
+// Exercise those production paths instead of the retired AI-summary request.
+function fixture(t, layers = []) {
   const previousDocument = globalThis.document;
-  const previousWindow = globalThis.window;
-  const output = { textContent: '' };
   globalThis.document = {
-    getElementById(id) {
-      if (id === 'hud-summary') return output;
-      if (id === 'hud-mode') return { textContent: 'NORMAL' };
-      return null;
-    },
+    body: { classList: { contains: (name) => name === 'norsaga' } },
   };
-  globalThis.window = { setTimeout, clearTimeout };
-  const requests = [];
+  const output = {};
   const hud = Object.assign(Object.create(IntelHUD.prototype), {
-    viewer: { camera: { computeViewRectangle: () => undefined } },
-    _latestMetrics: {
-      latDeg: 89,
-      lonDeg: 0,
-      altM: 6500000,
-      altMslM: 6500000,
-      sunEl: -10,
-      ona: 0,
-    },
-    _dataManager: null,
-    _summaryDirty: true,
-    _summaryRevision: 0,
-    _summaryRequest: null,
-    _lastSummarySignature: '',
-    _summaryTypingInterval: null,
-    summaryPolicy: {},
-    _summaryContext: async () => context,
-    summaryService: {
-      async summarize(input) {
-        requests.push(input);
-        return { ok: true, status: 200, data: { summary, error: null } };
-      },
-    },
+    viewer: {},
+    _dataManager: { getAll: () => layers },
+    _view: {},
+    _displayed: true,
+    _visible: true,
+    _moving: false,
+    _whereCellKey: null,
+    _whereSeq: 0,
+    _whereCity: null,
+    _present: (patch) => Object.assign(output, patch),
+    _cityLookup: async () => null,
   });
   t.after(() => {
-    clearInterval(hud._summaryTypingInterval);
-    hud._summaryRequest?.abort();
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
-    if (previousWindow === undefined) delete globalThis.window;
-    else globalThis.window = previousWindow;
   });
-  return { hud, output, requests };
+  return { hud, output };
 }
 
-test('an empty Arctic view displays camera telemetry without an AI request', async (t) => {
-  const { hud, output, requests } = fixture(t);
-  await hud._updateSummary();
-  assert.equal(requests.length, 0);
-  assert.equal(output.textContent, hud._composeSummary());
-  assert.match(output.textContent, /ARCTIC/);
-  assert.match(output.textContent, /ALT 6500\.0KM/);
-  assert.doesNotMatch(output.textContent, /unavailable/i);
+const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-  hud._latestMetrics.latDeg = -80;
-  hud._markSummaryDirty();
-  await hud._updateSummary();
-  assert.match(output.textContent, /ANTARCTIC/);
-  assert.equal(requests.length, 0);
+test('an empty Arctic and Antarctic view displays factual regional and layer telemetry', (t) => {
+  const { hud } = fixture(t);
+  assert.equal(hud._resolveWhere(89, 0, 6_500_000).primary, 'ARCTIC');
+  assert.equal(hud._resolveWhere(-80, 0, 6_500_000).primary, 'ANTARCTIC');
+  assert.equal(hud._composeStatusLine(), 'No data layers enabled');
 });
 
-test('a labelled view keeps its useful AI description', async (t) => {
-  const context = { ...EMPTY_CONTEXT, placeLabels: ['Tromsø'] };
-  const { hud, output, requests } = fixture(
-    t,
-    context,
-    'Tromsø coastline beneath Arctic skies',
-  );
-  await hud._updateSummary();
-  assert.deepEqual(requests, [context]);
-  assert.equal(output.textContent, 'Tromsø coastline beneath Arctic skies');
-});
-
-test('invented unavailability falls back to telemetry for a nominal AIS feed', async (t) => {
-  const context = {
-    ...EMPTY_CONTEXT,
-    enabledLayerLabels: ['Live AIS Vessels'],
-    feedProvenance: { overall: 'nominal', layers: [{ feedState: 'nominal' }] },
-  };
-  const { hud, output, requests } = fixture(t, context);
-  await hud._updateSummary();
-  assert.equal(requests.length, 1);
-  assert.equal(output.textContent, hud._composeSummary());
-  assert.doesNotMatch(output.textContent, /unavailable/i);
-});
-
-test('a real unavailable layer remains visible in the view summary', async (t) => {
-  const context = {
-    ...EMPTY_CONTEXT,
-    enabledLayerLabels: ['Aurora Forecast'],
-    feedProvenance: {
-      overall: 'unavailable',
-      layers: [{ feedState: 'unavailable' }],
-    },
-  };
-  const { hud, output } = fixture(
-    t,
-    context,
-    'Arctic aurora unavailable over ocean',
-  );
-  await hud._updateSummary();
-  assert.equal(output.textContent, 'Arctic aurora unavailable over ocean');
-});
-
-test('an in-flight AI reply cannot overwrite a newer empty view', async (t) => {
-  const { hud, output } = fixture(t, {
-    ...EMPTY_CONTEXT,
-    placeLabels: ['Tromsø'],
+test('a labelled view uses the bundled city lookup for a useful place description', async (t) => {
+  const { hud, output } = fixture(t);
+  hud._cityLookup = async () => ({
+    name: 'Tromsø',
+    country: 'NO',
+    distanceKm: 0,
   });
+  hud._resolveWhere(69.65, 18.95, 3000);
+  await settle();
+  assert.match(output.wherePrimary, /TROMSØ, NO/i);
+  assert.equal(output.whereSecondary, 'ARCTIC');
+});
+
+test('nominal AIS presents its name without inventing unavailability', (t) => {
+  const { hud } = fixture(t, [
+    {
+      id: 'ais-live-vessels',
+      name: 'Live Vessels',
+      enabled: true,
+      stats: { count: 12, lastUpdate: Date.now() },
+    },
+  ]);
+  assert.equal(hud._composeStatusLine(), 'Live Vessels');
+});
+
+test('a real unavailable layer remains visible in the feed line', (t) => {
+  const { hud } = fixture(t, [
+    {
+      id: 'aurora',
+      name: 'Aurora Forecast',
+      enabled: true,
+      stats: { unavailable: true, count: 0 },
+    },
+  ]);
+  assert.match(hud._composeStatusLine(), /UNAVAILABLE.*Aurora Forecast/);
+});
+
+test('a pending low-altitude city lookup cannot overwrite the newer orbital view', async (t) => {
+  const { hud, output } = fixture(t);
   let finish;
-  hud.summaryService.summarize = () =>
+  hud._cityLookup = () =>
     new Promise((resolve) => {
       finish = resolve;
     });
-  const pending = hud._updateSummary();
+  hud._resolveWhere(69.65, 18.95, 3000);
   await Promise.resolve();
   assert.equal(typeof finish, 'function');
-  hud._summaryContext = async () => EMPTY_CONTEXT;
-  hud._markSummaryDirty();
-  await hud._updateSummary();
-  const telemetry = output.textContent;
-  finish({
-    ok: true,
-    status: 200,
-    data: { summary: 'God s Eye View unavailable' },
+  hud._latestMetrics = { altM: 6_500_000 };
+  const region = hud._resolveWhere(-80, 0, 6_500_000);
+  hud._present({
+    wherePrimary: region.primary,
+    whereSecondary: region.secondary,
   });
-  await pending;
-  assert.equal(output.textContent, telemetry);
-  assert.equal(hud._summaryRequest, null);
+  finish({ name: 'Tromsø', country: 'NO', distanceKm: 0 });
+  await settle();
+  assert.equal(output.wherePrimary, 'ANTARCTIC');
+  assert.equal(hud._whereCity, null);
 });
 
-test('replacing a typing summary cancels the old text animation', async (t) => {
+test('changing views before an older city lookup finishes keeps the latest city', async (t) => {
   const { hud, output } = fixture(t);
-  hud._setSummaryText('God s Eye View unavailable', true);
-  hud._setSummaryText(hud._composeSummary(), false);
-  const telemetry = output.textContent;
-  await new Promise((resolve) => setTimeout(resolve, 35));
-  assert.equal(output.textContent, telemetry);
-  assert.equal(hud._summaryTypingInterval, null);
+  const pending = [];
+  hud._cityLookup = () => new Promise((resolve) => pending.push(resolve));
+  hud._resolveWhere(69.65, 18.95, 3000);
+  hud._resolveWhere(59.91, 10.75, 3000);
+  await Promise.resolve();
+  pending[1]({ name: 'Oslo', country: 'NO', distanceKm: 0 });
+  await settle();
+  pending[0]({ name: 'Tromsø', country: 'NO', distanceKm: 0 });
+  await settle();
+  assert.match(output.wherePrimary, /OSLO, NO/i);
 });

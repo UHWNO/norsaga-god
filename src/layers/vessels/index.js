@@ -1,7 +1,7 @@
 import { createVesselState } from './state.js';
 import { createLifecycle } from './lifecycle.js';
 import { createIngestion } from './ingestion.js';
-import { vesselViewArea } from './cameraArea.js';
+import { vesselViewArea, vesselViewportBounds } from './cameraArea.js';
 import { createVesselSnapshotRenderer } from './snapshotRenderer.js';
 import { createRendering } from './rendering.js';
 import { createSelection } from './selection.js';
@@ -50,6 +50,7 @@ export function createVesselLayer({ source, services, options = {} } = {}) {
     readSource: () => vesselState._source,
     readViewer: () => vesselState.state.viewer,
     readArea: vesselViewArea,
+    readBounds: vesselViewportBounds,
     getRowLimit: parts.rendering.renderRowLimit,
     readCount: () => vesselState.state.records.all.length,
     applyRows: (...args) => {

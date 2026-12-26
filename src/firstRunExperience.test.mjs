@@ -739,8 +739,8 @@ test('markup, startup ordering and accessibility remain pinned', async () => {
     'the 1-screen welcome headline uses the unified brand tagline',
   );
   assert.ok(
-    html.includes('YOUR WINDOW TO THE WORLD'),
-    'SceneChromeView uses the unified brand tagline',
+    html.includes('Maritime technology. Secure by design.'),
+    'SceneChromeView keeps the NorSaga brand tagline',
   );
   assert.ok(
     html.includes(
@@ -1020,12 +1020,13 @@ test('the voice TOOL SCHEMA matches the pinned contract — the mission mapping 
   // annotate_map targets take "referent:n", and osm_query says how to mark
   // the answer to "which one". Its color is left out for the highlight green.
   // set_layer_visibility adds "all", every layer off in one call.
+  // NorSaga adds its four layer enums and aliases and the Esri streets map.
   assert.equal(
     crypto
       .createHash('sha256')
       .update(JSON.stringify(GEV_REALTIME_TOOLS))
       .digest('hex'),
-    'da77b691cac34fa0bcb08c13df631d8021f9d7b12b9402327190244224db8570',
+    '0c8bc612d5d0807192079fd5e683f2bfab84cc30d23971f429babb57e64d464f',
     'the production voice tool contract changed',
   );
   const legacyTools = structuredClone(GEV_REALTIME_TOOLS).filter(
@@ -1149,6 +1150,32 @@ test('the voice TOOL SCHEMA matches the pinned contract — the mission mapping 
   layerId.enum = layerId.enum.filter((id) => id !== 'all');
   layerId.description = layerId.description.replace(
     '"all" with enabled false, only when asked to turn every layer off. ',
+    '',
+  );
+  // Remove NorSaga's intentional new layer IDs, spoken aliases and map
+  // stack before asserting byte-identical upstream mission arguments.
+  const norsagaLayers = [
+    'santa-tracker',
+    'aurora',
+    'offshore-oil-gas',
+    'offshore-wind',
+  ];
+  for (const name of ['set_layer_visibility', 'show_data_layers_menu']) {
+    const property = legacyTools.find((tool) => tool.name === name).parameters
+      .properties.layerId;
+    for (const id of norsagaLayers) assert.ok(property.enum.includes(id));
+    property.enum = property.enum.filter((id) => !norsagaLayers.includes(id));
+  }
+  layerId.description = layerId.description.replace(
+    'Christmas flight→santa-tracker;aurora forecast/northern lights→aurora;oil rigs/oil platforms→offshore-oil-gas;offshore wind farms/wind farms→offshore-wind;',
+    '',
+  );
+  const mapStack = legacyTools.find((tool) => tool.name === 'set_map_stack')
+    .parameters.properties.stack;
+  assert.ok(mapStack.enum.includes('esri-streets'));
+  mapStack.enum = mapStack.enum.filter((id) => id !== 'esri-streets');
+  mapStack.description = mapStack.description.replace(
+    'esri-streets = City Map with city, street and place labels; use for "city map" or "street map". ',
     '',
   );
   const block = JSON.stringify(legacyTools);

@@ -1,4 +1,3 @@
-import { findCamera } from '../../render/rendererOf.js';
 import { AIS_FIRST_CONNECT_LABEL } from './recordPolicy.js';
 import { timedReadFailures } from '../../time/timedReads.js';
 import { viewAreaMovedEnough } from './viewArea.js';
@@ -13,17 +12,6 @@ const REQUEST_TIMEOUT_MS = 30_000;
 // A portable export (package.json): no i18n here. The text stays English data
 // and the layer panel shows it translated.
 const msg = (text) => text;
-
-/** Wrapped longitude bounds from the renderer's current view. */
-export function vesselViewportBounds(viewer) {
-  const port = findCamera(viewer);
-  if (port) return port.viewRectangle?.() ?? null;
-  try {
-    const rectangle = viewer?.camera?.computeViewRectangle?.(viewer?.scene?.globe?.ellipsoid);
-    if (!rectangle) return null;
-    return Object.fromEntries(['west','south','east','north'].map(key => [key, Number((rectangle[key]*180/Math.PI).toFixed(6))]));
-  } catch { return null; }
-}
 
 /** A snapshot's row limit cut (source contract `capped`, `totalCount`), or null. */
 function countCapOf(snapshot) {
@@ -115,6 +103,7 @@ export function createIngestion({
   readSource,
   readViewer,
   readArea = () => null,
+  readBounds = () => null,
   getRowLimit,
   readCount,
   applyRows,
@@ -288,7 +277,7 @@ export function createIngestion({
       const snapshot = await readSource().getSnapshot(
         {
           maxRows: getRowLimit(),
-          bounds: vesselViewportBounds(viewer),
+          bounds: readBounds(viewer),
           ...(area ? { area } : {}),
           ...(timed ? { atMs } : {}),
         },

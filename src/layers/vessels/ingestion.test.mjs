@@ -1,12 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  createIngestion,
-  createVesselFeed,
-  vesselViewportBounds,
-} from './ingestion.js';
+import { createIngestion, createVesselFeed } from './ingestion.js';
+import { vesselViewportBounds } from './cameraArea.js';
+import { bindRenderer } from '../../render/rendererOf.js';
 import { KNOT_MPS } from '../../data/units.js';
-function setup(source, readArea) {
+function setup(source, readArea, readBounds) {
   const feed = createVesselFeed();
   feed.enabled = true;
   feed.sessionId = 1;
@@ -17,6 +15,7 @@ function setup(source, readArea) {
     feed,
     readSource: () => source,
     readArea,
+    readBounds,
     readViewer: () => ({}),
     getRowLimit: () => 500,
     readCount: () => count,
@@ -184,39 +183,26 @@ test('a capped snapshot keeps its cap and total until a snapshot replaces it', a
   assert.equal(probe.feed.countCap, null);
 });
 
-test('vessel ingestion requests positions for the current wrapped Cesium viewport', async () => {
+test('vessel ingestion requests positions for the current wrapped renderer viewport', async (t) => {
   const queries = [];
-  const viewer = {
-    scene: { globe: { ellipsoid: {} } },
-    camera: {
-      computeViewRectangle(ellipsoid) {
-        assert.equal(ellipsoid, viewer.scene.globe.ellipsoid);
-        return {
-          west: (170 * Math.PI) / 180,
-          south: (-20 * Math.PI) / 180,
-          east: (-170 * Math.PI) / 180,
-          north: (30 * Math.PI) / 180,
-        };
+  const viewer = {};
+  const bounds = { west: 170, south: -20, east: -170, north: 30 };
+  const release = bindRenderer(viewer, {
+    camera: { viewRectangle: () => bounds },
+  });
+  t.after(release);
+  const probe = setup(
+    {
+      async getSnapshot(query) {
+        queries.push(query);
+        return { records: [], source: 'Fixture', transportStatus: 'live' };
       },
     },
-  };
-  const probe = setup({
-    async getSnapshot(query) {
-      queries.push(query);
-      return {
-        records: [],
-        source: 'Fixture',
-        transportStatus: 'live',
-      };
-    },
-  });
+    undefined,
+    vesselViewportBounds,
+  );
   await probe.methods.update(viewer);
-  assert.deepEqual(queries[0].bounds, {
-    west: 170,
-    south: -20,
-    east: -170,
-    north: 30,
-  });
+  assert.deepEqual(queries[0].bounds, bounds);
   assert.equal(vesselViewportBounds({}), null);
 });
 

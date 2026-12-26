@@ -22,3 +22,8 @@ export function vesselViewArea(viewer) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   return { lat, lon, radiusKm };
 }
+
+/** Wrapped longitude bounds in degrees, from the renderer camera. */
+export function vesselViewportBounds(viewer) {
+  return findCamera(viewer)?.viewRectangle?.() ?? null;
+}

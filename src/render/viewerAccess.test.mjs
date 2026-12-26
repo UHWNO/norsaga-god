@@ -1,3 +1,4 @@
+import { rendererRatchetBase } from '../testSupport/rendererRatchetBase.mjs';
 /**
  * The second ratchet, beside `noCesiumOutsideRender.test.mjs`: files off
  * the Cesium allow-list may not import Cesium, and they may not drive it
@@ -141,12 +142,12 @@ test('the record is sorted, with positive counts', () => {
 
 test('the record only shrinks', (t) => {
   // As for the Cesium list: only the record's confirmed absence on
-  // origin/main (before it lands) skips this.
+  // the upstream baseline (before it lands) skips this.
   const git = (...args) =>
     execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
-  const base = git('merge-base', 'HEAD', 'origin/main').trim();
+  const base = rendererRatchetBase(git);
   if (!git('ls-tree', '--name-only', base, '--', BASELINE).trim()) {
-    t.skip(`${BASELINE} is not on origin/main yet`);
+    t.skip(`${BASELINE} is not on the upstream baseline yet`);
     return;
   }
   const before = JSON.parse(git('show', `${base}:${BASELINE}`));

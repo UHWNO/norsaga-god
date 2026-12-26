@@ -1,6 +1,6 @@
-import { rendererOf } from '../../render/rendererOf.js';
-import { applicationHooksOf } from '../../render/applicationHooks.js';
-import * as Cesium from 'cesium';
+import { drawOf, findCamera, findFrame } from '../../render/rendererOf.js';
+import { fromDegrees } from '../../geo/ellipsoid.js';
+import { inputFor } from '../../input/dispatcher.js';
 
 export const ENERGY_LAYER_IDS = ['offshore-oil-gas', 'offshore-wind'];
 export const ENERGY_STATUSES = ['operational', 'planned', 'retired', 'all'];
@@ -19,14 +19,17 @@ export function createOffshoreEnergyLayer({
   kind,
   feed,
   picking,
-  cesium: C = Cesium,
+  input = inputFor,
 } = {}) {
   if (!['oil', 'wind'].includes(kind) || !feed?.getSnapshot)
     throw new TypeError('Offshore energy requires a kind and source');
   const id = kind === 'oil' ? ENERGY_LAYER_IDS[0] : ENERGY_LAYER_IDS[1];
   const prefix = `${id}/`;
   let viewer,
-    dataSource,
+    points,
+    shapes,
+    camera,
+    frame,
     handler,
     request,
     snapshot,
@@ -44,66 +47,55 @@ export function createOffshoreEnergyLayer({
     rowListener?.();
     for (const fn of listeners) fn();
   };
-  const render = () => viewer?.scene.requestRender?.();
+  const render = () => frame?.requestRender('Offshore energy');
   const visible = () =>
     (snapshot?.records || []).filter((r) => matchesEnergy(r, params));
   function rebuild() {
-    dataSource?.entities.removeAll();
     entityRecords.clear();
     const records = enabled ? visible() : [];
     count = records.length;
     if (selected && !records.some((r) => r.id === selected.id)) selected = null;
-    if (!dataSource) return;
-    const color = C.Color.fromCssColorString(
-      kind === 'oil' ? '#ffbf66' : '#61e4cf',
-    );
-    const add = (record, suffix, graphics) => {
-      const entityId = `${prefix}${record.id}${suffix}`;
-      dataSource.entities.add({ id: entityId, name: record.name, ...graphics });
+    if (!points || !shapes) return;
+    const color = kind === 'oil' ? '#ffbf66' : '#61e4cf';
+    const markers = [],
+      areas = [];
+    for (const record of records) {
+      const entityId = `${prefix}${record.id}`;
       entityRecords.set(entityId, record.id);
-    };
-    dataSource.entities.suspendEvents();
-    try {
-      for (const record of records) {
-        add(record, '', {
-          position: C.Cartesian3.fromDegrees(record.lon, record.lat, 60),
-          point: {
-            pixelSize: selected?.id === record.id ? 13 : 7,
-            color,
-            outlineColor: C.Color.BLACK,
-            outlineWidth: 1,
-            disableDepthTestDistance: 3000000,
+      markers.push({
+        id: entityId,
+        pos: fromDegrees(record.lon, record.lat, 60),
+        color,
+        pixelSize: selected?.id === record.id ? 13 : 7,
+        outlineColor: '#000000',
+        outlineWidth: 1,
+      });
+      if (kind !== 'wind' || record.geometry.type === 'Point') continue;
+      const polygons =
+        record.geometry.type === 'Polygon'
+          ? [record.geometry.coordinates]
+          : record.geometry.coordinates;
+      for (let i = 0; i < polygons.length; i++) {
+        const rings = polygons[i];
+        if (!rings[0] || rings[0].length < 4) continue;
+        const id = `${entityId}::area:${i}`;
+        entityRecords.set(id, record.id);
+        areas.push({
+          id,
+          geometry: {
+            kind: 'polygon',
+            perPositionHeight: true,
+            rings: rings.map((ring) =>
+              ring.map(([lon, lat]) => fromDegrees(lon, lat, 25)),
+            ),
           },
+          fill: [97 / 255, 228 / 255, 207 / 255, 0.18],
+          height: 'absolute',
         });
-        if (kind === 'wind' && record.geometry.type !== 'Point') {
-          const polygons =
-            record.geometry.type === 'Polygon'
-              ? [record.geometry.coordinates]
-              : record.geometry.coordinates;
-          for (let i = 0; i < polygons.length; i++) {
-            const rings = polygons[i];
-            if (!rings[0] || rings[0].length < 4) continue;
-            const ring = (coords) =>
-              C.Cartesian3.fromDegreesArray(
-                coords.flatMap((p) => [p[0], p[1]]),
-              );
-            add(record, `::area:${i}`, {
-              polygon: {
-                hierarchy: new C.PolygonHierarchy(
-                  ring(rings[0]),
-                  rings.slice(1).map((h) => new C.PolygonHierarchy(ring(h))),
-                ),
-                height: 25,
-                material: color.withAlpha(0.18),
-                outline: false,
-              },
-            });
-          }
-        }
       }
-    } finally {
-      dataSource.entities.resumeEvents();
     }
+    points.set(markers);
+    shapes.set(areas);
     render();
   }
   const layer = {
@@ -114,23 +106,24 @@ export function createOffshoreEnergyLayer({
     updateInterval: 6 * 3600_000,
     init(nextViewer, { panel = null } = {}) {
       rowListener = panel?.invalidate;
-      viewer = applicationHooksOf(rendererOf(nextViewer))?.engine?.viewer ?? nextViewer;
-      dataSource = new C.CustomDataSource(id);
-      dataSource.show = false;
-      viewer.dataSources.add(dataSource);
+      viewer = nextViewer;
+      const draw = drawOf(viewer);
+      camera = findCamera(viewer);
+      frame = findFrame(viewer);
+      points = draw.points({ id: `${id}:points`, show: false });
+      shapes = draw.shapes({ id: `${id}:areas`, show: false });
     },
     enable() {
       if (enabled || destroyed) return;
       enabled = true;
-      dataSource.show = true;
+      points.setOptions({ show: true });
+      shapes.setOptions({ show: true });
       picking?.registerPickOwner(id, (value) => value.startsWith(prefix));
-      handler = new C.ScreenSpaceEventHandler(viewer.scene.canvas);
-      handler.setInputAction((event) => {
-        const recordId = entityRecords.get(
-          picking?.resolvePickId(viewer.scene.pick(event.position)),
-        );
+      handler = input(viewer).onClick((event) => {
+        if (picking?.clickCard?.(event)) return;
+        const recordId = entityRecords.get(picking?.resolvePickId(event.hit));
         if (recordId) layer.select(recordId, { fly: false });
-      }, C.ScreenSpaceEventType.LEFT_CLICK);
+      });
       rebuild();
       notify();
     },
@@ -139,16 +132,16 @@ export function createOffshoreEnergyLayer({
       request?.abort();
       request = null;
       loading = false;
-      handler?.destroy();
+      handler?.();
       handler = null;
       picking?.unregisterPickOwner(id);
       selected = null;
       snapshot = null;
       error = null;
       count = 0;
-      if (dataSource) {
-        dataSource.show = false;
-        dataSource.entities.removeAll();
+      for (const set of [points, shapes]) {
+        set?.setOptions({ show: false });
+        set?.clear();
       }
       entityRecords.clear();
       render();
@@ -215,14 +208,14 @@ export function createOffshoreEnergyLayer({
       rebuild();
       notify();
       if (fly)
-        viewer.camera.flyTo({
-          destination: C.Cartesian3.fromDegrees(
-            record.lon,
-            record.lat,
-            kind === 'wind' ? 100000 : 65000,
-          ),
-          duration: 1.2,
-        });
+        camera?.flyTo(
+          {
+            lon: record.lon,
+            lat: record.lat,
+            height: kind === 'wind' ? 100000 : 65000,
+          },
+          { durationS: 1.2 },
+        );
       return true;
     },
     subscribeReadout(fn) {
@@ -288,7 +281,7 @@ export function createOffshoreEnergyLayer({
     getDiagnostics() {
       return {
         ...layer.getReadout(),
-        entities: dataSource?.entities.values.length || 0,
+        entities: entityRecords.size,
         handlerActive: !!handler,
         requestPending: !!request,
       };
@@ -297,8 +290,9 @@ export function createOffshoreEnergyLayer({
       if (destroyed) return;
       layer.disable();
       destroyed = true;
-      if (dataSource) viewer.dataSources.remove(dataSource, true);
-      dataSource = null;
+      points?.dispose();
+      shapes?.dispose();
+      points = shapes = null;
       viewer = null;
       rowListener = null;
       listeners.clear();

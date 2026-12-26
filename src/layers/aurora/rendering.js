@@ -4,7 +4,6 @@ export const AURORA_MIN_VALUE = 5;
 // Presentation offset above coarse photorealistic tiles and weather shells;
 // this is not a forecast of auroral altitude.
 export const AURORA_DISPLAY_HEIGHT = 80_000;
-const TYPE = 'AuroraForecast';
 
 /** NOAA-style green/yellow/red ramp with enough contrast over satellite imagery. */
 export function auroraColor(value) {
@@ -49,32 +48,22 @@ export function auroraPixels(cells) {
   return { pixels, count, north, south, width: WIDTH, height: HEIGHT };
 }
 
-/** One static textured globe primitive, updated in place; no entities, timers or render holds. */
+/** One raised, unlit raster field; the renderer owns its texture lifecycle. */
 export function createAuroraRendering({
-  viewer,
-  cesium: C,
+  draw,
   createCanvas = () => document.createElement('canvas'),
 }) {
-  let primitive = null,
-    material = null,
+  let field = null,
     canvas = null,
-    destroyed = false;
+    destroyed = false,
+    revision = 0;
   let counts = { count: 0, north: 0, south: 0 };
   let opacity = 0.9;
-  const render = () => {
-    if (!viewer.isDestroyed?.()) viewer.scene.requestRender?.();
-  };
   function clear() {
-    if (primitive) {
-      viewer.scene.primitives.remove(primitive);
-      if (!primitive.isDestroyed()) primitive.destroy();
-    }
-    primitive = null;
-    if (material && !material.isDestroyed()) material.destroy();
-    material = null;
+    field?.dispose();
+    field = null;
     canvas = null;
     counts = { count: 0, north: 0, south: 0 };
-    render();
   }
   return {
     setSnapshot(snapshot, { signal } = {}) {
@@ -84,80 +73,44 @@ export function createAuroraRendering({
         clear();
         return true;
       }
+      if (!draw?.field) throw new Error('Aurora needs a raster field renderer');
       const nextCanvas = createCanvas();
       nextCanvas.width = WIDTH;
       nextCanvas.height = HEIGHT;
       const context = nextCanvas.getContext('2d');
       if (!context) throw new Error('Aurora raster unavailable');
-      const image = context.createImageData(WIDTH, HEIGHT);
-      image.data.set(raster.pixels);
-      context.putImageData(image, 0, 0);
+      const imageData = context.createImageData(WIDTH, HEIGHT);
+      imageData.data.set(raster.pixels);
+      context.putImageData(imageData, 0, 0);
       if (signal?.aborted) return false;
-      if (!primitive) {
-        const cache = C.Material._materialCache;
-        if (!cache.getMaterial(TYPE))
-          cache.addMaterial(TYPE, {
-            fabric: {
-              type: TYPE,
-              uniforms: { image: C.Material.DefaultImageId, opacity: 0.9 },
-              source: `czm_material czm_getMaterial(czm_materialInput materialInput) {
-              czm_material result = czm_getDefaultMaterial(materialInput);
-              vec4 color = texture(image, materialInput.st);
-              result.diffuse = vec3(0.0);
-              result.emission = color.rgb;
-              result.alpha = opacity * color.a * step(1.5, float(imageDimensions.x));
-              return result;
-            }`,
-            },
-            translucent: true,
-          });
-        material = C.Material.fromType(TYPE);
-        primitive = new C.Primitive({
-          geometryInstances: new C.GeometryInstance({
-            geometry: new C.RectangleGeometry({
-              rectangle: C.Rectangle.fromDegrees(-180, -90, 180, 90),
-              height: AURORA_DISPLAY_HEIGHT,
-              vertexFormat: C.EllipsoidSurfaceAppearance.VERTEX_FORMAT,
-            }),
-          }),
-          appearance: new C.EllipsoidSurfaceAppearance({
-            material,
-            aboveGround: true,
-            flat: true,
-            translucent: true,
-            renderState: {
-              depthTest: { enabled: true },
-              depthMask: false,
-              blending: C.BlendingState.ALPHA_BLEND,
-            },
-          }),
-          asynchronous: false,
-          allowPicking: false,
+      const image = { canvas: nextCanvas, key: `aurora:${++revision}` };
+      if (field) field.update({ image });
+      else
+        field = draw.field({
+          id: 'aurora:forecast',
+          kind: 'rasterShell',
+          image,
+          rectangle: { west: -180, south: -90, east: 180, north: 90 },
+          heightM: AURORA_DISPLAY_HEIGHT,
+          alpha: opacity,
         });
-        viewer.scene.primitives.add(primitive);
-      }
-      // A new identity triggers Cesium's upload and releases the old texture.
       canvas = nextCanvas;
-      material.uniforms.image = canvas;
-      material.uniforms.opacity = opacity;
       counts = {
         count: raster.count,
         north: raster.north,
         south: raster.south,
       };
-      render();
       return true;
     },
     clear,
     setOpacity(value) {
       opacity = value;
-      if (material) material.uniforms.opacity = opacity;
-      render();
+      field?.update({ alpha: value });
     },
     getDiagnostics() {
       return {
         ...counts,
-        primitiveCount: primitive ? 1 : 0,
+        primitiveCount: field ? 1 : 0,
         canvasBytes: canvas ? WIDTH * HEIGHT * 4 : 0,
         displayHeight: AURORA_DISPLAY_HEIGHT,
         opacity,

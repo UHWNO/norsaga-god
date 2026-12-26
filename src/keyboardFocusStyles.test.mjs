@@ -29,7 +29,8 @@ test('the global keyboard ring survives local active and outline-reset rules', (
     "[role='tab']",
     '[tabindex]',
     'a[href]',
-  ]) assert.ok(rule.includes(selector), `${selector} receives the global ring`);
+  ])
+    assert.ok(rule.includes(selector), `${selector} receives the global ring`);
 });
 
 test('Cockpit Display and Radio launcher glyphs have a complete inset ring', () => {
@@ -42,7 +43,7 @@ test('Cockpit Display and Radio launcher glyphs have a complete inset ring', () 
 test('focusable controls do not animate the global outline', () => {
   for (const selector of [
     '.panel-collapse-btn {',
-    '#top-center-actions button {',
+    '#top-center-actions :is(button, a.top-logout-button) {',
     '.data-toggle-chip {',
     '.scene-btn {',
     '.gev-action-button--compact {',

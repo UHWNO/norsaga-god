@@ -744,6 +744,7 @@ test('the Realtime prompt stays within its size budget', () => {
   const size = (overpass) =>
     realtimeInstructions(undefined, { overpass }).length +
     JSON.stringify(realtimeTools({ overpass })).length;
-  assert.ok(size(false) <= 64_033, `default prompt ${size(false)} chars`);
-  assert.ok(size(true) <= 64_033, `with Overpass ${size(true)} chars`);
+  // NorSaga adds four layer aliases and layer IDs plus the Esri streets map (+390 chars).
+  assert.ok(size(false) <= 64_433, `default prompt ${size(false)} chars`);
+  assert.ok(size(true) <= 64_433, `with Overpass ${size(true)} chars`);
 });

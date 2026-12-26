@@ -716,6 +716,12 @@ export class IntelHUD {
     const lon = Number.isFinite(ground?.lon) ? ground.lon : camLonDeg;
 
     if (Number.isFinite(altM) && altM >= HUD_WHERE_ORBITAL_ALT_M) {
+      // An earlier low-altitude city lookup cannot replace a newer orbital view.
+      if (this._whereCellKey !== null) {
+        this._whereSeq++;
+        this._whereCellKey = null;
+        this._whereCity = null;
+      }
       return formatHudWhereLine({ lat, lon, altitudeM: altM });
     }
 

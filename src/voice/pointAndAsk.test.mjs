@@ -354,7 +354,8 @@ test('deixis prompt lint: one short rule, and every sentinel it names exists in 
   // Raised to 63,800 for resolve_area's flight times.
   // Raised to 63,873 for set_layer_visibility's "all" (73 chars).
   const size = instructions.length + JSON.stringify(GEV_REALTIME_TOOLS).length;
-  assert.ok(size <= 63_873, `prompt size ${size}`);
+  // NorSaga layer and Esri streets additions are budgeted for 400 characters.
+  assert.ok(size <= 64_273, `prompt size ${size}`);
 });
 
 test('after-tool speech allows returned items to answer requested lists and rankings', () => {

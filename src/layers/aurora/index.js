@@ -1,6 +1,4 @@
-import { rendererOf } from '../../render/rendererOf.js';
-import { applicationHooksOf } from '../../render/applicationHooks.js';
-import * as Cesium from 'cesium';
+import { findDraw, findQuery, canvasOf } from '../../render/rendererOf.js';
 import { createAuroraRendering } from './rendering.js';
 import { createAuroraGrid, inspectAuroraAtCenter } from './inspection.js';
 
@@ -12,7 +10,6 @@ const DESCRIPTION =
 /** Static aurora display whose refresh interval belongs to the existing layer manager. */
 export function createAuroraLayer({
   feed,
-  cesium = Cesium,
   createRendering = createAuroraRendering,
   documentRef = globalThis.document,
   now = () => Date.now(),
@@ -72,8 +69,8 @@ export function createAuroraLayer({
     updateInterval: 120_000,
     init(nextViewer, { panel = null } = {}) {
       listener = panel?.invalidate;
-      viewer = applicationHooksOf(rendererOf(nextViewer))?.engine?.viewer ?? nextViewer;
-      rendering = createRendering({ viewer, cesium });
+      viewer = nextViewer;
+      rendering = createRendering({ draw: findDraw(viewer) });
       rendering.setOpacity?.(opacity);
     },
     enable() {
@@ -158,11 +155,10 @@ export function createAuroraLayer({
         rendering?.setOpacity?.(opacity);
       }
       if (params.inspect === true && enabled) {
-        reading = inspectAuroraAtCenter(
-          expired() ? null : grid,
-          viewer,
-          cesium,
-        );
+        reading = inspectAuroraAtCenter(expired() ? null : grid, {
+          query: findQuery(viewer),
+          canvas: canvasOf(viewer),
+        });
         reading.sourceTime = snapshot?.sourceTime ?? null;
         reading.forecastTime = snapshot?.forecastTime ?? null;
       }

@@ -1,3 +1,4 @@
+import { rendererRatchetBase } from '../testSupport/rendererRatchetBase.mjs';
 /**
  * The ratchet: outside `src/render/cesium/`, only the files on
  * `cesiumAllowList.json` may reach Cesium, and every file on it must still
@@ -427,11 +428,11 @@ test('the files that name the adapter by design take named exports, never Cesium
 
 test('the allow-list only shrinks', (t) => {
   // Any git failure fails the check: only the list's confirmed absence on
-  // origin/main (before it lands) skips it.
-  const base = git('merge-base', 'HEAD', 'origin/main').trim();
+  // the upstream baseline (before it lands) skips it.
+  const base = rendererRatchetBase(git);
   const atBase = git('ls-tree', '--name-only', base, '--', LIST).trim();
   if (!atBase) {
-    t.skip(`${LIST} is not on origin/main yet`);
+    t.skip(`${LIST} is not on the upstream baseline yet`);
     return;
   }
   const before = new Set(JSON.parse(git('show', `${base}:${LIST}`)));

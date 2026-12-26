@@ -92,9 +92,9 @@ async function refresh() {
     const row = document.createElement('li');
     // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     row.textContent = key.name || 'My passkey';
-    const button = document.createElement('button');
-    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
-    button.textContent = 'Remove';
+    const button = document
+      .getElementById('remove-passkey-button')
+      .content.firstElementChild.cloneNode(true);
     button.disabled =
       current.role === 'admin' &&
       (!current.adminVerified || current.passkeys <= 1);
@@ -132,7 +132,9 @@ async function refresh() {
       // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       if (user.role === 'admin') cell.textContent = 'Administrator';
       else {
-        const button = document.createElement('button');
+        const button = document
+          .getElementById('change-access-button')
+          .content.firstElementChild.cloneNode(true);
         // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         button.textContent = user.active ? 'Block Access' : 'Grant Access';
         button.addEventListener(
@@ -150,10 +152,9 @@ async function refresh() {
               else status.textContent = 'Access blocked.';
             }),
         );
-        const deleteButton = document.createElement('button');
-        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
-        deleteButton.textContent = 'Delete User';
-        deleteButton.className = 'delete-user';
+        const deleteButton = document
+          .getElementById('delete-user-button')
+          .content.firstElementChild.cloneNode(true);
         deleteButton.addEventListener('click', () => {
           if (
             !window.confirm(
