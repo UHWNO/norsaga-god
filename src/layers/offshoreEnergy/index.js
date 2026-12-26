@@ -1,6 +1,7 @@
 import { drawOf, findCamera, findFrame } from '../../render/rendererOf.js';
 import { fromDegrees } from '../../geo/ellipsoid.js';
 import { inputFor } from '../../input/dispatcher.js';
+import { isTrackingSelectionGesture } from '../../data/trackingClickGesture.js';
 
 export const ENERGY_LAYER_IDS = ['offshore-oil-gas', 'offshore-wind'];
 export const ENERGY_STATUSES = ['operational', 'planned', 'retired', 'all'];
@@ -69,6 +70,7 @@ export function createOffshoreEnergyLayer({
         pixelSize: selected?.id === record.id ? 13 : 7,
         outlineColor: '#000000',
         outlineWidth: 1,
+        disableDepthTest: 3_000_000,
       });
       if (kind !== 'wind' || record.geometry.type === 'Point') continue;
       const polygons =
@@ -120,7 +122,11 @@ export function createOffshoreEnergyLayer({
       shapes.setOptions({ show: true });
       picking?.registerPickOwner(id, (value) => value.startsWith(prefix));
       handler = input(viewer).onClick((event) => {
-        if (picking?.clickCard?.(event)) return;
+        if (
+          !isTrackingSelectionGesture(event.gesture) ||
+          picking?.clickCard?.(event)
+        )
+          return;
         const recordId = entityRecords.get(picking?.resolvePickId(event.hit));
         if (recordId) layer.select(recordId, { fly: false });
       });

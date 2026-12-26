@@ -332,7 +332,11 @@ test('layer selection, status filtering and destruction release scene resources 
   await layer.update(viewer);
   assert.equal(layer.getStats().count, 1);
   assert.equal(handlers, 1);
-  click({ hit: { id: [...drawSets][0].items[0].id } });
+  const hit = { id: [...drawSets][0].items[0].id };
+  assert.equal([...drawSets][0].items[0].disableDepthTest, 3_000_000);
+  click({ hit, gesture: { travelPx: 20 } });
+  assert.equal(layer.getReadout().selected, null);
+  click({ hit, gesture: { travelPx: 0 } });
   assert.equal(layer.getReadout().selected.name, 'Operating');
   assert.equal(flights, 0);
   layer.setParams({ status: 'planned' });
