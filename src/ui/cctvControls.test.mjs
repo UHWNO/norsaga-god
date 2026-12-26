@@ -158,22 +158,8 @@ test('disposing stops the camera tools listening', () => {
 });
 
 test('public webcam details show source time and approximate location, reject unsafe links and clear on camera changes', (t) => {
-  const details = { hidden: true },
-    time = { textContent: '' },
-    location = { textContent: '' };
-  const link = {
-    href: '',
-    removeAttribute() {
-      this.href = '';
-    },
-  };
   const controls = new CctvControls({
-    elements: {
-      _cctvFeedDetails: details,
-      _cctvImageTime: time,
-      _cctvLocationNote: location,
-      _cctvSourceLink: link,
-    },
+    elements: {},
     cctv: {},
     actions: { isEnabled: () => true, setPanelCollapsed: () => {} },
   });
@@ -191,25 +177,23 @@ test('public webcam details show source time and approximate location, reject un
     activeCamera: camera,
     cameras: [],
   });
-  assert.equal(details.hidden, false);
-  assert.match(time.textContent, /UTC.*OUTDATED IMAGE/);
-  assert.equal(location.textContent, camera.locationNote);
-  assert.equal(link.href, camera.sourcePageUrl);
+  const details = () => controls.store.view.publicFeedDetails;
+  assert.match(details().imageTime, /UTC.*OUTDATED IMAGE/);
+  assert.equal(details().locationNote, camera.locationNote);
+  assert.equal(details().sourceUrl, camera.sourcePageUrl);
   controls._renderCctvState({
     enabled: true,
     activeCameraId: camera.id,
     activeCamera: { ...camera, name: 'Riga Harbor', isVideo: true },
     cameras: [],
   });
-  assert.equal(time.textContent, 'Riga Harbor · Live video feed');
-  assert.doesNotMatch(time.textContent, /still image|OUTDATED IMAGE/);
+  assert.equal(details().imageTime, 'Riga Harbor · Live video feed');
+  assert.doesNotMatch(details().imageTime, /still image|OUTDATED IMAGE/);
   controls._renderCctvState({
     enabled: true,
     activeCameraId: 'other',
     activeCamera: { id: 'other', sourcePageUrl: 'javascript:alert(1)' },
     cameras: [],
   });
-  assert.equal(details.hidden, true);
-  assert.equal(link.href, '');
-  assert.equal(time.textContent, '');
+  assert.equal(details(), null);
 });

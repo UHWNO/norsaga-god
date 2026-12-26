@@ -4030,6 +4030,17 @@ body.mobile-shell :is(.run-place-link, .workflow-runs .workflow-runs__area) {
   letter-spacing: 0.06rem;
 }
 
+.cctv-preview__public-feed {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+}
+
+.cctv-preview__public-feed a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .cctv-preview__video canvas {
   display: block;
   object-fit: cover;

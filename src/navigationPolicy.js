@@ -19,6 +19,7 @@ export const NAVIGATION_AUTHORITY_EVENT = 'gev:navigation-authority-taken';
 const COCKPIT_REFUSALS = Object.freeze({
   camera: msg('Exit cockpit to fly to a camera'),
   location: msg('Exit cockpit to fly to a location'),
+  'operating area': msg('Exit cockpit to fly to a location'),
   photo: msg('Exit cockpit to fly to a photo'),
   'shared view': msg('Exit cockpit to fly to a shared view'),
   target: msg('Exit cockpit to fly to a target'),

@@ -29,6 +29,7 @@ const cctv = useCctvStore();
 const { view, frame, sourceBadge, live, liveState } = storeToRefs(cctv);
 
 const matchesActive = computed(() => !props.cameraId || view.value?.activeCameraId === props.cameraId);
+const publicFeed = computed(() => matchesActive.value && view.value?.enabled && !camerasOff.value ? view.value.publicFeedDetails : null);
 const same = computed(() => matchesActive.value && (!props.cameraId || frame.value?.cameraId === props.cameraId));
 const liveSrc = computed(() => (same.value ? frame.value?.src || '' : ''));
 const credit = computed(() => (same.value ? view.value?.activeCredit || '' : ''));
@@ -187,6 +188,11 @@ watch(() => props.shown && props.pageShown ? props.cameraId : '', (cameraId, _, 
       </UiButton>
     </div>
     <time v-if="time && !showCanvas" class="cctv-preview__time" :datetime="datetime">{{ time }}</time>
+    <div v-if="publicFeed" class="cctv-preview__public-feed">
+      <span>{{ publicFeed.imageTime }}</span>
+      <span v-if="publicFeed.locationNote">{{ publicFeed.locationNote }}</span>
+      <a :href="publicFeed.sourceUrl" target="_blank" rel="noopener noreferrer">Camera source ↗</a>
+    </div>
     <Teleport to="body">
       <div v-if="big" class="cctv-popup" role="dialog" data-owns-escape :aria-label="name || t('Camera view')" @click.self="big = false">
         <figure class="cctv-popup__card">

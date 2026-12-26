@@ -8,10 +8,7 @@ await copyFile(
   'public/norsaga/santa-sleigh.glb',
   resolve(destination, 'santa-sleigh.glb'),
 );
-await copyFile(
-  'public/norsaga/access-logo.png',
-  resolve(destination, 'logo.png'),
-);
+
 await copyFile(
   'public/norsaga/favicon.png',
   resolve(destination, 'favicon.png'),
