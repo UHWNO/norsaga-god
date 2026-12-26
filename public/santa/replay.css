@@ -279,9 +279,62 @@ footer span {
 .cesium-credit-logoContainer {
   display: none !important;
 }
-@media (min-width: 721px) and (max-width: 1050px) {
+@media (min-width: 721px) {
+  .experience {
+    background: #070b10
+      url('./cesium/Assets/Textures/SkyBox/tycho2t3_80_mz.jpg') center / cover;
+  }
   #globe {
     left: 375px;
+  }
+}
+@media (min-width: 721px) and (max-height: 850px) {
+  .flight-panel {
+    top: 140px;
+    max-height: calc(100% - 296px);
+    padding: 16px 18px 12px;
+  }
+  .flight-panel h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .flight-panel h1 br {
+    display: none;
+  }
+  .eyebrow {
+    margin-bottom: 8px;
+  }
+  .intro {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .rule {
+    margin: 10px 0;
+  }
+  .status-grid {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .status-grid strong {
+    font-size: 20px;
+  }
+  .city {
+    margin: 8px 0;
+  }
+  select {
+    padding: 8px;
+    margin: 4px 0 6px;
+  }
+  .satellite-controls {
+    margin-top: 5px;
+  }
+  .primary {
+    margin-top: 8px;
+    padding: 9px 12px;
+  }
+  #load-status {
+    margin-top: 7px;
   }
 }
 @media (max-width: 720px) {
