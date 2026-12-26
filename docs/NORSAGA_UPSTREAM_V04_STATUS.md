@@ -12,7 +12,7 @@ Development branch: `norsaga-v0.4.0-dev`.
 
 The standalone static page is at `/santa/`. It shares the authored Santa route and model with the independent authenticated layer, but loads no protected provider or application APIs. `npm run build` also builds its isolated Cesium assets into `dist/santa`. The Natural Earth basemap is bundled, so it does not depend on an authenticated map key. The published public URL is `https://godseye.norsaga.com/santa/`.
 
-The protected v0.2.1 production application currently serves the public replay through an allowlist for that one static path. Its existing production files and private API routes otherwise retain their previous version. The separate v0.4.0 branch must not be treated as a verified production release until regression and deployment checks pass.
+The public replay was first published while the protected application was still on v0.2.1. The production dashboard and its public replay now run the verified v0.4.0 release. Authentication still guards the dashboard, account, guides and provider APIs.
 
 `marketing/christmas-2026.html` is the unsent Christmas email design. Its CTA and images use the isolated public URL.
 
@@ -26,4 +26,8 @@ The production host's Node 24.24.0 staging build passed. Staged authentication a
 
 Final complete Node 24.24.0 unit suite: 25,056 tests, 25,048 passed, 0 failed, 8 skipped. The hardware-backed browser tracking regression passed all 112 checks with zero failures or skips, using deterministic background-feed fixtures and the renderer height-query seam. Formatting, package boundaries, setup doctor, the production build on the host, authenticated staging and final runtime-only startup checks passed. The email remains an unsent draft.
 
-The release gate has passed; the protected production cutover and its live HTTP and authentication-isolation checks are the remaining deployment steps.
+## Production release
+
+Published 26 December 2026 at 08:42 UTC (09:42 CET). The live application reports version 0.4.0, release revision `9ab95dca6adedb9223ca14e566e5c6d28d84218f`, and Plesk Node 24.24.0. The candidate was checked against 6,509 tracked paths before activation. The first cutover automatically rolled back because Plesk could not write the newly created restart file. The ownership issue was corrected and the second atomic cutover passed all 19 live access checks. The prior v0.2.1 application and a verified SQLite backup are stored in the server's private `.releases` directory.
+
+Live HTTPS checks confirmed the login page and its assets, the isolated Santa assets, and authentication responses for the dashboard, account, manifest, user guide and the maritime provider routes. Ego Lite showed the production login page and played the public replay at Oslo, 18 of 37 legs. The authenticated dashboard and provider interactions were tested on the production host's staged release; the live browser profile was signed out.
