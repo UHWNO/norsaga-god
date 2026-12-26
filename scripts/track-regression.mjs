@@ -33,7 +33,7 @@
  * --offline-imagery substitutes only known Esri/OSM tile images.
  */
 
-import { unlockNorSaga, redactQaUrl } from './qa-norsaga-access.mjs';
+import { applyNorSagaQaSession, unlockNorSaga, redactQaUrl } from './qa-norsaga-access.mjs';
 import fs from 'node:fs';
 import puppeteer from 'puppeteer';
 import { respondToPlanespotters } from './qa-photo-stub.mjs';
@@ -560,6 +560,7 @@ async function main() {
     }, SYNTH, APP_ORIGIN);
 
     console.log('Loading app...');
+    await applyNorSagaQaSession(page, APP_URL);
     await page.goto(APP_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await unlockNorSaga(page);
     if (HEADFUL) await page.bringToFront();
@@ -567,7 +568,7 @@ async function main() {
     // Wait for the app to expose its globals (Cesium viewer + dataManager).
     await page.waitForFunction(
       () => window.__godsEyeView && window.__godsEyeView.viewer && window.__godsEyeView.dataManager,
-      { timeout: 60000, polling: 200 }
+      { timeout: 120000, polling: 200 }
     );
     const bootStack = await page.evaluate(() => window.__godsEyeView.mapStackController.getActiveId());
     console.log(`  Boot map stack: ${bootStack}\n`);

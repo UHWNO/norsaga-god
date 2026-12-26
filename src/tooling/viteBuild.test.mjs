@@ -152,6 +152,23 @@ test('build helper does not discover environment values or construct local provi
   }
 });
 
+test('standalone access pages do not request protected Cesium assets', () => {
+  const config = standaloneConfig({ mode: 'test' }, { nominatimStorageDir });
+  const plugin = config.plugins[3];
+  const html = '<html><head></head><body></body></html>';
+  for (const path of ['/login.html', '/account.html']) {
+    assert.equal(plugin.transformIndexHtml(html, { path }), html);
+  }
+  const globe = plugin.transformIndexHtml(html, { path: '/index.html' });
+  assert.ok(
+    globe.tags?.some((tag) =>
+      tag.attrs?.href?.includes('Widgets/widgets.css'),
+    ) ||
+      (Array.isArray(globe) &&
+        globe.some((tag) => tag.attrs?.href?.includes('Widgets/widgets.css'))),
+  );
+});
+
 test('root config keeps the standalone provider order', () => {
   const config = standaloneConfig({ mode: 'test' }, { nominatimStorageDir });
   const standaloneProviders = config.plugins

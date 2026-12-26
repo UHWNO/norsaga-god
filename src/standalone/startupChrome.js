@@ -4,7 +4,9 @@ import { initKeySetup } from '../keySetup.js';
 import { initNorSagaExperience } from '../norsaga/experience.js';
 import { streetLevelFromParams } from '../view/index.js';
 /** The protected hosted app never initializes local credential setup. */
-export function removeLocalKeySetup({ documentRef = globalThis.document } = {}) {
+export function removeLocalKeySetup({
+  documentRef = globalThis.document,
+} = {}) {
   documentRef?.getElementById?.('key-setup-chip')?.remove?.();
   documentRef?.getElementById?.('key-setup')?.remove?.();
   return null;
@@ -17,7 +19,10 @@ export function startStandaloneChrome(options) {
     new URLSearchParams(globalThis.location?.hash.slice(1) ?? ''),
   );
   return startApplicationChrome({
-    initializeSettings: options.enableLocalKeySetup === false ? removeLocalKeySetup : initKeySetup,
+    initializeSettings:
+      options.enableLocalKeySetup === false
+        ? removeLocalKeySetup
+        : initKeySetup,
     initializeWelcome: (context) =>
       initNorSagaExperience({
         ...context,

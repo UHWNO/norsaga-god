@@ -79,12 +79,18 @@ export function isTrustedProxyPeer(
  * @param {import('node:http').IncomingMessage} req
  */
 export function sameSiteGateInput(req) {
-  const hostedOrigin = req.norsagaSession?.user?.active && req.norsagaPublicOrigin
-    ? new URL(req.norsagaPublicOrigin) : null;
-  if (hostedOrigin) return {
-    hostHeader: hostedOrigin.host, protocol: hostedOrigin.protocol,
-    origin: req.headers?.origin, secFetchSite: req.headers?.['sec-fetch-site'], proxyHeaders: {},
-  };
+  const hostedOrigin =
+    req.norsagaSession?.user?.active && req.norsagaPublicOrigin
+      ? new URL(req.norsagaPublicOrigin)
+      : null;
+  if (hostedOrigin)
+    return {
+      hostHeader: hostedOrigin.host,
+      protocol: hostedOrigin.protocol,
+      origin: req.headers?.origin,
+      secFetchSite: req.headers?.['sec-fetch-site'],
+      proxyHeaders: {},
+    };
   const isTrustedProxy = isTrustedProxyPeer(req.socket?.remoteAddress);
   return {
     hostHeader: req.headers?.host,

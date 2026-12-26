@@ -15217,10 +15217,16 @@ test('analyst_query loading card names every waiting layer in a non-English UI',
   }
 });
 
-
 test('voice navigation resolves Oslo, Copenhagen and their ports with external geocoders unavailable', async () => {
-  globalThis.window = globalThis.window || { clearTimeout, setTimeout, requestIdleCallback: null };
-  const placeSearch = createStandalonePlaceSearch({ fetchImpl: () => assert.fail('Known destinations must work without network access') });
+  globalThis.window = globalThis.window || {
+    clearTimeout,
+    setTimeout,
+    requestIdleCallback: null,
+  };
+  const placeSearch = createStandalonePlaceSearch({
+    fetchImpl: () =>
+      assert.fail('Known destinations must work without network access'),
+  });
   for (const [query, mode] of [
     ['Oslo, Norway', 'city-overview'],
     ['Copenhagen, Denmark', 'city-overview'],
@@ -15229,9 +15235,18 @@ test('voice navigation resolves Oslo, Copenhagen and their ports with external g
   ]) {
     const { viewer, styleManager } = createVoiceNavigationHarness();
     const flights = [];
-    viewer.camera.flyTo = options => { flights.push(options); options.complete?.(); };
-    styleManager.runImmediateLocationNavigation = navigate => styleManager.runImmediateNavigation('location', navigate);
-    const runner = createGevActionRunner({ viewer, styleManager, placeSearch, dataManager: { layers: new Map(), getAll: () => [] } });
+    viewer.camera.flyTo = (options) => {
+      flights.push(options);
+      options.complete?.();
+    };
+    styleManager.runImmediateLocationNavigation = (navigate) =>
+      styleManager.runImmediateNavigation('location', navigate);
+    const runner = createGevActionRunner({
+      viewer,
+      styleManager,
+      placeSearch,
+      dataManager: { layers: new Map(), getAll: () => [] },
+    });
     const result = await runner('fly_to_location', { query });
     assert.equal(result.ok, true, query);
     assert.equal(result.navigationMode, mode, query);

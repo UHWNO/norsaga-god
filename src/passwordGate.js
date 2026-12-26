@@ -7,7 +7,8 @@ const loadingScreen = document.getElementById('loading-screen');
 const status = document.getElementById('access-gate-status');
 const notice = document.getElementById('access-gate-viewport-notice');
 function updateViewportNotice() {
-  if (notice) notice.hidden = meetsMinimumViewport(window.innerWidth, window.innerHeight);
+  if (notice)
+    notice.hidden = meetsMinimumViewport(window.innerWidth, window.innerHeight);
 }
 // The Vue shell mounts after authentication; delegate the logout click.
 document.addEventListener('click', (event) => {

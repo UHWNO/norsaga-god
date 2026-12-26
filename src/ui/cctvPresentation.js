@@ -52,23 +52,35 @@ function publicFeedDetails(camera, enabled) {
   let sourceUrl;
   try {
     const parsed = new URL(camera.sourcePageUrl);
-    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return null;
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password)
+      return null;
     sourceUrl = parsed.href;
   } catch {
     return null;
   }
-  const updated = Number.isFinite(camera.imageUpdatedAt) && camera.imageUpdatedAt > 0
-    ? camera.imageUpdatedAt : null;
-  const outdated = updated && camera.snapshotMaxAgeMs && Date.now() - updated > camera.snapshotMaxAgeMs;
+  const updated =
+    Number.isFinite(camera.imageUpdatedAt) && camera.imageUpdatedAt > 0
+      ? camera.imageUpdatedAt
+      : null;
+  const outdated =
+    updated &&
+    camera.snapshotMaxAgeMs &&
+    Date.now() - updated > camera.snapshotMaxAgeMs;
   const time = updated
     ? `Image updated ${new Date(updated).toLocaleString('en-US', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })} UTC${outdated ? ' · OUTDATED IMAGE' : ''}`
     : 'Image update time unavailable';
   return {
     sourceUrl,
-    locationNote: camera.calBadge === 'calibrated'
-      ? 'Original catalog location is approximate. Your saved camera calibration is applied.'
-      : camera.locationNote || '',
-    imageTime: [camera.name, camera.isVideo ? 'Live video feed' : `Updated still image · ${time}`].filter(Boolean).join(' · '),
+    locationNote:
+      camera.calBadge === 'calibrated'
+        ? 'Original catalog location is approximate. Your saved camera calibration is applied.'
+        : camera.locationNote || '',
+    imageTime: [
+      camera.name,
+      camera.isVideo ? 'Live video feed' : `Updated still image · ${time}`,
+    ]
+      .filter(Boolean)
+      .join(' · '),
   };
 }
 

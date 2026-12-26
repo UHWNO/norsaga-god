@@ -56,6 +56,11 @@ export function standaloneConfig(
     ],
     googleApiKey: process.env.GOOGLE_MAPS_API_KEY,
     cesiumToken: process.env.CESIUM_ION_TOKEN,
+    // Access pages do not need the globe or its protected assets at all.
+    cesiumDocument: (context) =>
+      !/(?:^|\/)(?:login|account)\.html$/.test(
+        context?.path || context?.filename || '',
+      ),
     photonUrl: process.env.PHOTON_URL,
     mapillaryToken: process.env.MAPILLARY_CLIENT_TOKEN,
     host: process.env.HOST,

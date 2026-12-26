@@ -371,7 +371,10 @@ export function createVesselSource({
   return {
     // i18n-ignore: feed source name, replaced by the provider from each snapshot and reported to AI tools
     label: 'Vessels',
-    async getSnapshot({ maxRows = 12000, bounds = null, area } = {}, { signal } = {}) {
+    async getSnapshot(
+      { maxRows = 12000, bounds = null, area } = {},
+      { signal } = {},
+    ) {
       const url = new URL(apiUrl, origin());
       url.searchParams.set('maxRows', String(maxRows));
       if (
@@ -433,7 +436,13 @@ export function createVesselSource({
           ? epoch(Date.parse(payload.totalCountAt))
           : null;
       return {
-        ...vesselSnapshot(payload, { source: payload?.source || feedSource(response, 'AISStream + BarentsWatch'), coverage: payload?.providers?.barentswatch?.rowCount ? 'global AISStream plus Norwegian BarentsWatch AIS' : 'received AIS positions' }),
+        ...vesselSnapshot(payload, {
+          source:
+            payload?.source || feedSource(response, 'AISStream + BarentsWatch'),
+          coverage: payload?.providers?.barentswatch?.rowCount
+            ? 'global AISStream plus Norwegian BarentsWatch AIS'
+            : 'received AIS positions',
+        }),
         // Require the endpoint to confirm worldwide coverage before Context
         // uses it to certify a count.
         loadedCountArea:

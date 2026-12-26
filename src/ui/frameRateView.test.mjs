@@ -78,5 +78,8 @@ test('the title heading keeps its own name beside the logo button', async (t) =>
   const named = document.getElementById(
     heading.getAttribute('aria-labelledby'),
   );
-  assert.equal(named.textContent.replace(/\s+/g, ' ').trim(), "NorSaga Maritime Intelligence");
+  assert.equal(
+    named.textContent.replace(/\s+/g, ' ').trim(),
+    'NorSaga Maritime Intelligence',
+  );
 });

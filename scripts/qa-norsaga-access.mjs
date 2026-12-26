@@ -1,9 +1,7 @@
 /** QA uses a real pre-authenticated session; there is no password/backdoor. */
-export async function unlockNorSaga(page) {
-  if (!new URL(page.url()).pathname.endsWith('/login.html')) return;
-  if (!process.env.QA_SESSION_COOKIE)
-    throw new Error('Browser QA requires QA_SESSION_COOKIE from a real login');
-  const origin = new URL(page.url()).origin;
+export async function applyNorSagaQaSession(page, url) {
+  if (!process.env.QA_SESSION_COOKIE) return false;
+  const origin = new URL(url).origin;
   const [name, ...value] = process.env.QA_SESSION_COOKIE.split('=');
   await page.setCookie({
     name,
@@ -12,6 +10,14 @@ export async function unlockNorSaga(page) {
     httpOnly: true,
     secure: origin.startsWith('https:'),
   });
+  return true;
+}
+
+export async function unlockNorSaga(page) {
+  if (!new URL(page.url()).pathname.endsWith('/login.html')) return;
+  const origin = new URL(page.url()).origin;
+  if (!(await applyNorSagaQaSession(page, origin)))
+    throw new Error('Browser QA requires QA_SESSION_COOKIE from a real login');
   await page.goto(`${origin}/?welcome=0`, { waitUntil: 'domcontentloaded' });
 }
 

@@ -227,7 +227,14 @@ export const globeMapEngine = Object.freeze({
         fetchTile: fetchEsriTile,
         credit: { text: ESRI_IMAGERY_CREDIT, inline: true },
       }),
-    esriStreets: () => Object.freeze({ kind: 'xyz', url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', tiling: 'webMercator', maxLevel: 19, credit: credit('Esri, HERE, Garmin, USGS, OpenStreetMap contributors') }),
+    esriStreets: () =>
+      Object.freeze({
+        kind: 'xyz',
+        url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        tiling: 'webMercator',
+        maxLevel: 19,
+        credit: credit('Esri, HERE, Garmin, USGS, OpenStreetMap contributors'),
+      }),
     async ion(style, accessToken, { signal } = {}) {
       const token = String(accessToken || '').trim();
       if (!token) throw new Error('Ion imagery requires an explicit token');

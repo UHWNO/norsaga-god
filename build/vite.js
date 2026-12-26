@@ -153,6 +153,7 @@ export function createBrowserViteConfig({
   publicDir,
   googleApiKey,
   cesiumToken,
+  cesiumDocument = () => true,
   photonUrl,
   mapillaryToken,
   host = 'localhost',
@@ -161,6 +162,13 @@ export function createBrowserViteConfig({
   command,
 } = {}) {
   const photonSetting = photonEndpointSetting(photonUrl);
+  const cesiumPlugin = cesium();
+  const cesiumHtml = cesiumPlugin.transformIndexHtml;
+  cesiumPlugin.transformIndexHtml = function (html, context) {
+    return cesiumDocument(context)
+      ? cesiumHtml.call(this, html, context)
+      : html;
+  };
   return {
     plugins: [
       // Plugin middleware runs ahead of Vite's own, as the two below need.
@@ -169,7 +177,7 @@ export function createBrowserViteConfig({
       apiResponseHeadersPlugin(),
       // Next, so no provider route answers a Host the server does not allow.
       hostCheckPlugin(),
-      cesium(),
+      cesiumPlugin,
       // Application views are Vue single-file components.
       vue(VUE_PLUGIN_OPTIONS),
       ...plugins,

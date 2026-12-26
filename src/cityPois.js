@@ -606,6 +606,42 @@ export const CITY_POIS = {
       },
     ],
   },
-  oslo: { name: 'Oslo', groundElevation: 10, viewBounds: { southwest: {lat: 59.8139, lng: 10.552200000000001}, northeast: {lat: 60.0139, lng: 10.9522} }, pois: [{ name: 'Oslo', lat: 59.9139, lon: 10.7522, alt: 12000, pitch: -60, heading: 0, buildingHeight: 0 }] },
-  copenhagen: { name: 'Copenhagen', groundElevation: 10, viewBounds: { southwest: {lat: 55.5761, lng: 12.368300000000001}, northeast: {lat: 55.7761, lng: 12.7683} }, pois: [{ name: 'Copenhagen', lat: 55.6761, lon: 12.5683, alt: 12000, pitch: -60, heading: 0, buildingHeight: 0 }] },
+  oslo: {
+    name: 'Oslo',
+    groundElevation: 10,
+    viewBounds: {
+      southwest: { lat: 59.8139, lng: 10.552200000000001 },
+      northeast: { lat: 60.0139, lng: 10.9522 },
+    },
+    pois: [
+      {
+        name: 'Oslo',
+        lat: 59.9139,
+        lon: 10.7522,
+        alt: 12000,
+        pitch: -60,
+        heading: 0,
+        buildingHeight: 0,
+      },
+    ],
+  },
+  copenhagen: {
+    name: 'Copenhagen',
+    groundElevation: 10,
+    viewBounds: {
+      southwest: { lat: 55.5761, lng: 12.368300000000001 },
+      northeast: { lat: 55.7761, lng: 12.7683 },
+    },
+    pois: [
+      {
+        name: 'Copenhagen',
+        lat: 55.6761,
+        lon: 12.5683,
+        alt: 12000,
+        pitch: -60,
+        heading: 0,
+        buildingHeight: 0,
+      },
+    ],
+  },
 };

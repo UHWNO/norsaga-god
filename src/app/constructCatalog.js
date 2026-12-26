@@ -300,8 +300,16 @@ export function createApplicationCatalog({
         }),
         createSantaTrackerLayer(),
         createAuroraLayer({ feed: sources.aurora }),
-        createOffshoreEnergyLayer({ kind: 'oil', feed: sources.offshoreEnergy, picking: energyPicking }),
-        createOffshoreEnergyLayer({ kind: 'wind', feed: sources.offshoreEnergy, picking: energyPicking }),
+        createOffshoreEnergyLayer({
+          kind: 'oil',
+          feed: sources.offshoreEnergy,
+          picking: energyPicking,
+        }),
+        createOffshoreEnergyLayer({
+          kind: 'wind',
+          feed: sources.offshoreEnergy,
+          picking: energyPicking,
+        }),
         ...createOsmOverlayLayers(),
         ...createInfrastructureLayers(
           localGeoJsonServices,

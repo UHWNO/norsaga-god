@@ -655,6 +655,7 @@
     "runtime": "node",
     "exports": ["./build/register-vue", "./build/vite"],
     "modules": [
+      "build/browser-security.js",
       "build/allowedHosts.js",
       "build/embed-framing.js",
       "build/localeChunks.js",
@@ -671,6 +672,8 @@
     "runtime": "node",
     "exports": ["./server/providers/live"],
     "modules": [
+      "server/providers/vessels/barentswatch.js",
+      "server/providers/vessels/global-fishing-watch.js",
       "server/providers/acartia.js",
       "server/providers/aircraft/adsb-lol.js",
       "server/providers/aircraft/enrichment.js",
@@ -876,6 +879,9 @@
     "runtime": "node",
     "exports": ["./server/providers/cctv"],
     "modules": [
+      "server/providers/cctv/harbors.js",
+      "server/providers/cctv/oslofjord.js",
+      "server/providers/cctv/snapshot-cache.js",
       "server/providers/cctv.js",
       "server/providers/cctv/cap.js",
       "server/providers/cctv/catalog.js",
@@ -5410,6 +5416,16 @@
       "./voice/actions"
     ],
     "modules": [
+      "src/layers/aurora/animationSource.js",
+      "src/layers/aurora/index.js",
+      "src/layers/aurora/inspection.js",
+      "src/layers/aurora/rendering.js",
+      "src/layers/aurora/source.js",
+      "src/layers/offshoreEnergy/index.js",
+      "src/layers/offshoreEnergy/source.js",
+      "src/layers/santa/index.js",
+      "src/layers/santa/route.js",
+      "src/search/maritimeGeocoder.js",
       "src/data/cctvFrameTime.js",
       "src/data/flightLevelRule.js",
       "src/app/openingState.js",
@@ -7198,6 +7214,13 @@
   "application-layer-construction": {
     "exports": ["./application/layers"],
     "modules": [
+      "src/layers/aurora/index.js",
+      "src/layers/aurora/inspection.js",
+      "src/layers/aurora/rendering.js",
+      "src/layers/offshoreEnergy/index.js",
+      "src/layers/santa/index.js",
+      "src/layers/santa/route.js",
+      "src/search/maritimeGeocoder.js",
       "src/data/cctvFrameTime.js",
       "src/data/flightLevelRule.js",
       "scripts/qa-street-level.mjs",
@@ -8220,6 +8243,7 @@
   "application-operations": {
     "exports": ["./application/operations"],
     "modules": [
+      "src/search/maritimeGeocoder.js",
       "src/annotations/annotationResolver.js",
       "src/annotations/outlineRungs.js",
       "src/annotations/resolver.js",

@@ -720,22 +720,28 @@ export function cctvProxy({ sourceRoot = process.cwd() } = {}) {
           source?.sourceKind === 'public-harbor'
             ? await snapshots.get(source, upstreamCandidate)
             : source?.pack === 'world-cameras'
-            ? await fetchThrottledFrame(source, cameraId, upstreamCandidate)
-            : source?.sourceKind === 'ottawa-traffic'
-              ? await fetchThrottledFrame(
-                  source,
-                  cameraId,
-                  ottawaAuthorizedFrameUrl(upstreamCandidate),
-                )
-              : source?.sourceKind === 'txdot-its'
-                ? await fetchTxdotSnapshot(upstreamCandidate)
-                : source?.sourceKind === SINGAPORE_SOURCE_KIND
-                  ? await fetchSingaporeFrame(cameraId, upstreamCandidate)
-                  : await fetchCctvImageFromUpstream(upstreamCandidate, {
-                      allowMjpeg: source?.sourceKind === 'taiwan-highway-motc',
-                    });
-        const outdated = Boolean(source?.snapshotMaxAgeMs && upstreamImage?.imageUpdatedAt && Date.now() - upstreamImage.imageUpdatedAt > source.snapshotMaxAgeMs);
-        const staleFrame = upstreamImage?.stale || upstreamImage?.refreshFailed || outdated;
+              ? await fetchThrottledFrame(source, cameraId, upstreamCandidate)
+              : source?.sourceKind === 'ottawa-traffic'
+                ? await fetchThrottledFrame(
+                    source,
+                    cameraId,
+                    ottawaAuthorizedFrameUrl(upstreamCandidate),
+                  )
+                : source?.sourceKind === 'txdot-its'
+                  ? await fetchTxdotSnapshot(upstreamCandidate)
+                  : source?.sourceKind === SINGAPORE_SOURCE_KIND
+                    ? await fetchSingaporeFrame(cameraId, upstreamCandidate)
+                    : await fetchCctvImageFromUpstream(upstreamCandidate, {
+                        allowMjpeg:
+                          source?.sourceKind === 'taiwan-highway-motc',
+                      });
+        const outdated = Boolean(
+          source?.snapshotMaxAgeMs &&
+          upstreamImage?.imageUpdatedAt &&
+          Date.now() - upstreamImage.imageUpdatedAt > source.snapshotMaxAgeMs,
+        );
+        const staleFrame =
+          upstreamImage?.stale || upstreamImage?.refreshFailed || outdated;
         // A docked still is labeled live. Only a current camera frame may load.
         const liveOnly = url.searchParams.get('liveOnly') === '1';
         if (
@@ -817,11 +823,13 @@ export function cctvProxy({ sourceRoot = process.cwd() } = {}) {
               sourceKind: 'snapshot',
               label: source?.provider || 'Configured source',
               imageUpdatedAt: upstreamImage.imageUpdatedAt ?? null,
-              message: outdated ? 'Source image is outdated' : staleFrame
-                ? 'Serving last snapshot; refresh failed'
-                : upstreamImage.cached
-                  ? 'Cached snapshot active'
-                  : 'Upstream snapshot active',
+              message: outdated
+                ? 'Source image is outdated'
+                : staleFrame
+                  ? 'Serving last snapshot; refresh failed'
+                  : upstreamImage.cached
+                    ? 'Cached snapshot active'
+                    : 'Upstream snapshot active',
             });
           res.writeHead(200, {
             'Content-Type': upstreamImage.contentType,

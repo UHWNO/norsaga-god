@@ -207,14 +207,31 @@ export function aisLiveProxy() {
         const direct = aisStreamRows(maxRows);
         const all = aisStreamRows(AISSTREAM_CACHE_MAX);
         const viewportBounds = parseAisViewportBounds(incoming.searchParams);
-        const combined = mergeAisProviderRows(all.rows, barentsWatchRows(AISSTREAM_CACHE_MAX), AISSTREAM_CACHE_MAX);
-        const rows = !hasBarentsWatchCredentials() && !viewportBounds
-          ? direct.rows
-          : mergeAisProviderRows(all.rows, barentsWatchRows(AISSTREAM_CACHE_MAX), maxRows, viewportBounds);
+        const combined = mergeAisProviderRows(
+          all.rows,
+          barentsWatchRows(AISSTREAM_CACHE_MAX),
+          AISSTREAM_CACHE_MAX,
+        );
+        const rows =
+          !hasBarentsWatchCredentials() && !viewportBounds
+            ? direct.rows
+            : mergeAisProviderRows(
+                all.rows,
+                barentsWatchRows(AISSTREAM_CACHE_MAX),
+                maxRows,
+                viewportBounds,
+              );
         const truncated = direct.truncated || combined.length > maxRows;
-        const configured = Boolean(process.env.AISSTREAM_API_KEY || hasBarentsWatchCredentials());
+        const configured = Boolean(
+          process.env.AISSTREAM_API_KEY || hasBarentsWatchCredentials(),
+        );
         const feed = combinedAisStatus(aisStreamFeed, barentsWatchFeed, rows);
-        const totalCount = truncated && _aisSubscriptionWorldwide && !hasBarentsWatchCredentials() ? direct.worldwideVesselCount : null;
+        const totalCount =
+          truncated &&
+          _aisSubscriptionWorldwide &&
+          !hasBarentsWatchCredentials()
+            ? direct.worldwideVesselCount
+            : null;
         res.setHeader('X-Feed-Source', feed.source);
         res.statusCode = configured ? 200 : 503;
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -228,7 +245,8 @@ export function aisLiveProxy() {
             totalCountAt: totalCount ? direct.worldwideVesselCountAt : null,
             now,
             countScope: aisCountScope({
-              worldwide: _aisSubscriptionWorldwide && !hasBarentsWatchCredentials(),
+              worldwide:
+                _aisSubscriptionWorldwide && !hasBarentsWatchCredentials(),
               truncated,
               listeningMs:
                 _aisSubscribedAt === null ? 0 : now - _aisSubscribedAt,

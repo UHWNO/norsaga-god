@@ -44,7 +44,21 @@ const productionRows = JSON.parse(
 );
 
 // Upstream's synthetic allocation scenarios use their historical token assignments.
-const reservationRows = productionRows.filter(([id]) => !['aurora', 'offshore-oil-gas', 'offshore-wind', 'santa-tracker'].includes(id)).map(([id, token]) => [id, ({'gnss-integrity':'3','air-quality':'4','s2-ghostmaps':'5'})[id] || token]);
+const reservationRows = productionRows
+  .filter(
+    ([id]) =>
+      ![
+        'aurora',
+        'offshore-oil-gas',
+        'offshore-wind',
+        'santa-tracker',
+      ].includes(id),
+  )
+  .map(([id, token]) => [
+    id,
+    { 'gnss-integrity': '3', 'air-quality': '4', 's2-ghostmaps': '5' }[id] ||
+      token,
+  ]);
 const LAYER_STATE_TOKEN_RESERVATIONS = Object.fromEntries(reservationRows);
 
 function git(cwd, ...args) {
@@ -102,8 +116,16 @@ function writeCodecFixture(cwd, rows, entries) {
     );
   let source = readFileSync(CODEC_SOURCE_PATH, 'utf8');
   // The fixture exercises the upstream historical allocations, before the NorSaga fork additions.
-  for (const id of ['aurora', 'offshore-oil-gas', 'offshore-wind', 'santa-tracker'])
-    source = source.replace(new RegExp(`  Object\\.freeze\\(\\{\\s*id: '${id}',[\\s\\S]*?\\}\\),\\n`), '');
+  for (const id of [
+    'aurora',
+    'offshore-oil-gas',
+    'offshore-wind',
+    'santa-tracker',
+  ])
+    source = source.replace(
+      new RegExp(`  Object\\.freeze\\(\\{\\s*id: '${id}',[\\s\\S]*?\\}\\),\\n`),
+      '',
+    );
   for (const [id, token] of reservationRows) {
     const pattern = new RegExp(`(id: '${id}',\\s*token: ')[^']+`);
     source = source.replace(pattern, `$1${token}`);

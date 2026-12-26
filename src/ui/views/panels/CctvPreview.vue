@@ -191,7 +191,7 @@ watch(() => props.shown && props.pageShown ? props.cameraId : '', (cameraId, _, 
     <div v-if="publicFeed" class="cctv-preview__public-feed">
       <span>{{ publicFeed.imageTime }}</span>
       <span v-if="publicFeed.locationNote">{{ publicFeed.locationNote }}</span>
-      <a :href="publicFeed.sourceUrl" target="_blank" rel="noopener noreferrer">Camera source ↗</a>
+      <a :href="publicFeed.sourceUrl" target="_blank" rel="noopener noreferrer">{{ t('Source') }} ↗</a>
     </div>
     <Teleport to="body">
       <div v-if="big" class="cctv-popup" role="dialog" data-owns-escape :aria-label="name || t('Camera view')" @click.self="big = false">

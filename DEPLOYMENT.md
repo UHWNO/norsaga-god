@@ -1,14 +1,13 @@
 # NorSaga — local and Plesk setup
 
-Runtime: Node.js 26.9.0
+Runtime: Node.js 24 LTS (tested with 24.24.0)
 
 ## Local production preview
 
 ```sh
-export PATH="/Users/uhw/.local/share/node/node-v26.9.0-darwin-arm64/bin:$PATH"
-npm ci
-npm run build
-npm start
+npm exec --yes --package=node@24.24.0 -- npm ci
+npm exec --yes --package=node@24.24.0 -- npm run build
+npm exec --yes --package=node@24.24.0 -- npm start
 ```
 
 The production server listens on `http://127.0.0.1:4174` by default. The Vite
@@ -17,7 +16,7 @@ development server remains available through `npm run dev`.
 ## Plesk target
 
 - Domain: `godseye.norsaga.com`
-- Node.js: 26.9.0
+- Node.js: 24.24.0 (compatible with the package engine range)
 - Application mode: production
 - Application root: `/godseye.norsaga.com/app`
 - Document root: `/godseye.norsaga.com/app/web-root` (empty; do not point it at `dist`)

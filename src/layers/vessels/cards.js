@@ -211,7 +211,9 @@ export function createCards({ services, vesselState, parts: components }) {
     );
     // The fix's age on a line of its own, so the card's width never cuts it.
     if (stale) details.push(vesselFixAgeLine(record, fixAgeNow()));
-    details.push(...globalFishingWatchSummary(record.gfw).map(line => `GFW · ${line}`));
+    details.push(
+      ...globalFishingWatchSummary(record.gfw).map((line) => `GFW · ${line}`),
+    );
     return {
       id: vesselOverlayEntryId(record),
       actionable: Boolean(record?.id),

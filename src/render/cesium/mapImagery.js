@@ -28,7 +28,13 @@ export function createEsriImagery() {
 export function createEsriStreetImagery() {
   return Cesium.ArcGisMapServerImageryProvider.fromUrl(
     'https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer',
-    { credit: new Cesium.Credit('Esri, HERE, Garmin, USGS, OpenStreetMap contributors', true), enablePickFeatures: false },
+    {
+      credit: new Cesium.Credit(
+        'Esri, HERE, Garmin, USGS, OpenStreetMap contributors',
+        true,
+      ),
+      enablePickFeatures: false,
+    },
   );
 }
 

@@ -915,7 +915,10 @@ export async function fetchCctvImageFromUpstream(
       return null;
     }
     const modified = Date.parse(upstream.headers.get('last-modified') || '');
-    const sourceTime = Number.isFinite(modified) && modified <= Date.now() + 60_000 ? { imageUpdatedAt: modified } : {};
+    const sourceTime =
+      Number.isFinite(modified) && modified <= Date.now() + 60_000
+        ? { imageUpdatedAt: modified }
+        : {};
     const upstreamType = upstream.headers.get('content-type');
     const contentType = cctvRasterImageType(upstreamType);
     if (contentType) {

@@ -57,15 +57,14 @@ export function createDefaultMapSources({
           : descriptor.id === 'esri-streets'
             ? () => engineOf().imagery.esriStreets()
             : descriptor.id === 'osm'
-            ? () => engineOf().imagery.osm()
-            : () => engineOf().imagery.esri();
+              ? () => engineOf().imagery.osm()
+              : () => engineOf().imagery.esri();
       return {
         ...common,
         imagery,
         terrain,
         ...(descriptor.id === 'esri-streets'
           ? {
-
               constructionFallback: {
                 id: 'esri-imagery',
                 message: 'City Map is unavailable; using Esri Satellite',
