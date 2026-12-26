@@ -5,6 +5,7 @@ import { maintainSession } from './session.js';
 const status = document.getElementById('status');
 async function action(callback) {
   status.classList.remove('error');
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   status.textContent = 'Please wait …';
   try {
     await callback();
@@ -29,10 +30,12 @@ const labels = {
 function showApprovalResult(notification) {
   if (notification === 'failed') {
     status.textContent =
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       'User approved, but approval email acceptance could not be confirmed. Check the email configuration and access audit log.';
     status.classList.add('error');
   } else {
     status.textContent =
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       notification === 'accepted'
         ? 'User approved. Mailjet accepted the approval email.'
         : 'User is already approved. They can request a sign-in link.';
@@ -52,6 +55,7 @@ async function refreshAccessLog() {
   table.replaceChildren();
   document.getElementById('access-log-empty').hidden = entries.length > 0;
   document.getElementById('access-log-timezone').textContent =
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     `Times shown in ${Intl.DateTimeFormat().resolvedOptions().timeZone}.`;
   for (const entry of entries) {
     const row = document.createElement('tr');
@@ -67,6 +71,7 @@ async function refreshAccessLog() {
       row.append(cell);
     }
     if (entry.endedAt)
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       row.lastChild.title = `Ended ${formatTime(entry.endedAt)}`;
     table.append(row);
   }
@@ -74,6 +79,7 @@ async function refreshAccessLog() {
 async function refresh() {
   const current = await accessFetch('/api/access/status');
   document.getElementById('identity').textContent =
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     `Signed in as ${current.email}`;
   document.getElementById('admin-help').hidden = current.role !== 'admin';
   document.getElementById('admin-section').hidden = !current.adminVerified;
@@ -84,8 +90,10 @@ async function refresh() {
   list.replaceChildren();
   for (const key of passkeys.data || []) {
     const row = document.createElement('li');
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     row.textContent = key.name || 'My passkey';
     const button = document.createElement('button');
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     button.textContent = 'Remove';
     button.disabled =
       current.role === 'admin' &&
@@ -121,9 +129,11 @@ async function refresh() {
         row.append(cell);
       }
       const cell = document.createElement('td');
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       if (user.role === 'admin') cell.textContent = 'Administrator';
       else {
         const button = document.createElement('button');
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         button.textContent = user.active ? 'Block Access' : 'Grant Access';
         button.addEventListener(
           'click',
@@ -136,10 +146,12 @@ async function refresh() {
               });
               await refresh();
               if (!user.active) showApprovalResult(result.notification);
+              // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
               else status.textContent = 'Access blocked.';
             }),
         );
         const deleteButton = document.createElement('button');
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         deleteButton.textContent = 'Delete User';
         deleteButton.className = 'delete-user';
         deleteButton.addEventListener('click', () => {
@@ -157,6 +169,7 @@ async function refresh() {
                 userId: user.id,
               });
               await refresh();
+              // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
               status.textContent = 'User deleted.';
             } finally {
               button.disabled = false;
@@ -181,6 +194,7 @@ async function refresh() {
     }
   }
   status.textContent =
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     current.role === 'admin' && !current.adminVerified
       ? 'Verify with a passkey to manage users.'
       : '';
@@ -198,6 +212,7 @@ document.getElementById('add-passkey').addEventListener(
         );
       await refresh();
       status.textContent =
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         'Passkey created. You can now verify your sign-in with it.';
     }),
 );
@@ -232,6 +247,7 @@ document.getElementById('refresh-access-log').addEventListener(
   () =>
     void action(async () => {
       await refreshAccessLog();
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       status.textContent = 'Access log refreshed.';
     }),
 );

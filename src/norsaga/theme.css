@@ -173,7 +173,7 @@
 .norsaga-about-links { display: flex; gap: 16px; flex-wrap: wrap; margin: 20px 0; }
 .norsaga-about a { color: #89c7da; font-size: 13px; text-underline-offset: 3px; }
 .norsaga-operations :focus-visible, .norsaga-dialog :focus-visible { outline: 2px solid #89c7da; outline-offset: 3px; }
-.norsaga.cockpit-mode .norsaga-operations, .norsaga.scene-playback-mode .norsaga-operations, .norsaga.recording-mode .norsaga-operations, .norsaga.ui-clean-view .norsaga-operations { display: none; }
+body.norsaga.cockpit-mode .norsaga-operations, .norsaga.scene-playback-mode .norsaga-operations, .norsaga.recording-mode .norsaga-operations, .norsaga.ui-clean-view .norsaga-operations { display: none; }
 .norsaga #command-dock { gap: 10px; }
 .norsaga #command-dock > #user-guide-link,
 .norsaga #command-dock > #location-bar,
@@ -182,7 +182,7 @@
 .norsaga #command-dock > #location-bar > .location-inner,
 .norsaga #command-dock > #control-panel > .panel-inner { border-radius: var(--panel-radius); }
 @media (min-height: 541px) {
-  .norsaga:not(.cockpit-mode):not(.scene-playback-mode) #left-panel-stack { top: var(--left-stack-safe-top, calc(var(--norsaga-workspace-top) + 200px)); }
+  body.norsaga:not(.cockpit-mode):not(.scene-playback-mode) #left-panel-stack { top: var(--left-stack-safe-top, calc(var(--norsaga-workspace-top) + 200px)); }
 }
 @media (min-width: 1100px) and (min-height: 720px) {
   .norsaga #left-panel-stack > #data-panel:not(.collapsed),
@@ -316,3 +316,15 @@
 .norsaga-energy :focus-visible { outline: 2px solid #89c7da; outline-offset: 2px; }
 .norsaga-energy label { display: block; margin: 7px 0; }
 .norsaga-energy select { display: block; width: 100%; min-height: 32px; padding: 5px; color: #e4f4ff; background: #172f4b; border: 1px solid #416582; border-radius: 5px; }
+
+.norsaga-account-actions { display:flex; gap:10px; align-items:center; margin-top:8px; font-size:10px; }
+.norsaga-account-actions a { color:#b8dbeb; }
+@media (max-width: 720px) {
+  .norsaga #title-bar { top:8px; left:10px; }
+  .norsaga-operations { top:80px; left:10px; width:180px; max-height:calc(100dvh - 235px); overflow:auto; padding:9px; }
+  .norsaga-layer-list { position:static; padding:7px; }
+  .norsaga-title-logo { width:180px; }
+}
+
+.norsaga #intel-hud .hud-classification { display:none; }
+.norsaga #intel-hud[data-variant='tactical'] .hud-summary-wrap { transform:none; }

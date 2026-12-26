@@ -1,12 +1,17 @@
 import { createApplicationControls } from '../app/controls.js';
+import { applicationServices } from '../services/application.js';
 import { getStandaloneCatalog } from './catalog.js';
-import { startMaritimeCamera } from '../norsaga/camera.js';
-
+import { getRegion } from '../norsaga/profile.js';
 export function createStandaloneControls(options) {
   return createApplicationControls({
     catalog: options?.catalog ?? getStandaloneCatalog(),
-    startCamera: startMaritimeCamera,
-    initialCameraLabel: 'Opening the NorSaga maritime overview...',
+    // The planet over the visitor's country; the title's logo goes back here.
+    startView: {
+      lon: getRegion('global').longitude,
+      lat: getRegion('global').latitude,
+      height: getRegion('global').height,
+    },
+    spotWeatherService: applicationServices.weather,
     ...options,
   });
 }

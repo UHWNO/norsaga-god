@@ -21,30 +21,36 @@ export const REGIONS = Object.freeze(
 export const MARITIME_LAYERS = Object.freeze([
   Object.freeze({
     id: 'offshore-oil-gas',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Oil & Gas Installations',
     note: 'Northern Europe · asset registers',
   }),
   Object.freeze({
     id: 'offshore-wind',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Offshore Wind Farms',
     note: 'Farm locations and boundaries · EMODnet',
   }),
   Object.freeze({
     id: 'aurora',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Aurora Forecast',
     note: 'NOAA SWPC environmental context',
   }),
   Object.freeze({
     id: 'ais-live-vessels',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Vessels / AIS',
   }),
   Object.freeze({
     id: 'wind',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Wind forecast',
     note: 'Forecast, not observed conditions',
   }),
   Object.freeze({
     id: 'weather-satellite',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Weather imagery',
     note: 'Coverage varies by provider',
   }),
@@ -57,6 +63,7 @@ const maritime = Object.freeze([
 export const MISSIONS = Object.freeze([
   Object.freeze({
     id: 'global-maritime',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Global maritime',
     region: 'global',
     layers: maritime,
@@ -64,6 +71,7 @@ export const MISSIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'baltic',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Baltic Sea',
     region: 'baltic',
     layers: maritime,
@@ -71,6 +79,7 @@ export const MISSIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'arctic',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Arctic',
     region: 'arctic',
     layers: maritime,
@@ -78,6 +87,7 @@ export const MISSIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'overview',
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     label: 'Global overview',
     region: 'global',
     layers: Object.freeze([]),

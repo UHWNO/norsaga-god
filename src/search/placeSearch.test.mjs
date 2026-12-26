@@ -20,7 +20,7 @@ test('standalone geocoding falls back after Google connection, JSON and refusal 
   for (const fail of [() => { throw new Error('offline'); }, () => new Response('invalid json'), () => Response.json({ status: 'REQUEST_DENIED' })]) {
     const urls = [];
     const service = createStandalonePlaceSearch({ resolveApiKey: () => 'fixture', fetchImpl: async (url) => {
-      urls.push(url); return url.includes('maps.googleapis.com') ? fail() : hit();
+      urls.push(url); return url.includes('/api/google/geocode') ? fail() : hit();
     } });
     const result = await service.geocode('Hanoi');
     assert.equal(result.place.name, 'Hà Nội');
@@ -98,4 +98,13 @@ test('definitive misses expire while outage outcomes are never cached', async ()
 test('wrapped and nonnumeric Photon bounds are omitted', () => {
   assert.equal(photonExtentToBounds([170, 10, -170, -10]), null);
   assert.equal(photonExtentToBounds([null, 10, 20, -10]), null);
+});
+
+test('a Google-shaped answer keeps its partial_match mark, and an exact one has none', async () => {
+  const place = (partial) => createGoogleGeocoder({ request: async () => Response.json({ status: 'OK', results: [{
+    formatted_address: 'Nagoya, Japan', types: ['locality'], geometry: { location: { lat: 35.18, lng: 136.9 } },
+    ...(partial ? { partial_match: true } : {}),
+  }] }) }).geocode('LHR');
+  assert.equal((await place(true)).place.partial_match, true);
+  assert.equal('partial_match' in (await place(false)).place, false);
 });

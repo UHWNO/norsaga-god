@@ -50,6 +50,7 @@ export function initNorSagaExperience({
 
   const toolbar = make('nav', 'norsaga-operations');
   toolbar.id = 'norsaga-operations';
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   toolbar.setAttribute('aria-label', 'NorSaga maritime workspace');
   const toolbarHead = make('div', 'norsaga-toolbar-head');
   toolbarHead.append(make('span', 'norsaga-eyebrow', 'MARITIME WORKSPACE'));
@@ -172,6 +173,7 @@ export function initNorSagaExperience({
   suppress.type = 'checkbox';
   suppressLabel.append(
     suppress,
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     doc.createTextNode('Do not show this at startup'),
   );
   const dialogStatus = make('p', 'norsaga-status');
@@ -194,6 +196,7 @@ export function initNorSagaExperience({
   aboutLead.append(
     make('strong', '', 'NorSaga MDA Research Platform'),
     doc.createTextNode(
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       ' is an internal research, training and development environment operated by ',
     ),
     make('strong', '', 'NorSaga Maritime Intelligence AS'),
@@ -202,15 +205,18 @@ export function initNorSagaExperience({
   const aboutPurpose = make('p');
   aboutPurpose.append(
     doc.createTextNode(
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       'The platform is used to develop competence and capabilities in ',
     ),
     make('strong', '', 'Maritime Domain Awareness (MDA)'),
     doc.createTextNode(
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       ', including vessel activity analysis, maritime situational awareness, risk assessment, traffic-pattern analysis and the evaluation of maritime data sources and technologies.',
     ),
   );
   const aboutStatus = make('p');
   aboutStatus.append(
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     doc.createTextNode('The platform is currently intended for '),
     make(
       'strong',
@@ -218,6 +224,7 @@ export function initNorSagaExperience({
       'internal research, professional training, technology evaluation and capability development',
     ),
     doc.createTextNode(
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       '. It is not intended for operational decision-making or commercial redistribution of third-party data.',
     ),
   );

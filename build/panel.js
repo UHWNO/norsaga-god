@@ -24,10 +24,10 @@ export function panelBuildConfig(config) {
       emptyOutDir: true,
       modulePreload: false,
       cssCodeSplit: false,
-      rollupOptions: {
-        ...config.build?.rollupOptions,
+      rolldownOptions: {
+        ...config.build?.rolldownOptions,
         input: 'index.html',
-        output: { inlineDynamicImports: true },
+        output: { codeSplitting: false },
       },
     },
   };

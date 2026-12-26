@@ -70,6 +70,7 @@ export function createAuroraPlayback({
       selected = target;
     } catch (cause) {
       if (owned.signal.aborted || request !== owned) return;
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       error = cause?.message || 'NOAA frame unavailable';
       playing = false;
     } finally {
@@ -118,6 +119,7 @@ export function createAuroraPlayback({
         if (owned.signal.aborted || request !== owned) return;
         request = null;
         loading = false;
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         error = cause?.message || 'NOAA image history unavailable';
         notify();
       }

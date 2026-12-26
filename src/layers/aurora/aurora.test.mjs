@@ -118,6 +118,7 @@ test('source timeout, pre-abort, active abort and cancelled body reads settle cl
 function layerFixture(
   feed = { getSnapshot: async () => snapshot() },
   now = () => NOW,
+  invalidate = () => {},
 ) {
   const listeners = new Set(),
     frames = [];
@@ -149,7 +150,7 @@ function layerFixture(
     documentRef: doc,
     createRendering: () => renderer,
   });
-  layer.init({ scene: {} });
+  layer.init({ scene: {} }, { panel: { invalidate } });
   return { layer, doc, listeners, frames };
 }
 test('enable/disable is idempotent, manager-polled, and destroys resources and listeners', async () => {
@@ -403,10 +404,8 @@ test('a future Kp interval is explicitly labelled upcoming', async () => {
 });
 
 test('workspace readout subscribers coexist with the data row and report source-preserving contrast changes', async () => {
-  const f = layerFixture();
-  let row = 0,
-    workspace = 0;
-  f.layer.setRowControlsListener(() => row++);
+  let row = 0, workspace = 0;
+  const f = layerFixture(undefined, undefined, () => row++);
   const unsubscribe = f.layer.subscribeReadout(() => workspace++);
   f.layer.enable();
   await f.layer.update();

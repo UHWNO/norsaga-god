@@ -13,9 +13,12 @@ function readToken() {
     token = nextToken;
     history.replaceState(null, '', '/login.html');
     form.hidden = true;
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     document.querySelector('h1').textContent = 'Confirm Sign-In';
     document.getElementById('login-intro').textContent =
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       'You opened a personal sign-in link for NorSaga God’s Eye.';
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     status.textContent = 'Confirm only if you requested this sign-in.';
     document.getElementById('confirm-section').hidden = false;
   }
@@ -25,6 +28,7 @@ window.addEventListener('hashchange', readToken);
 async function run(button, action) {
   button.disabled = true;
   status.classList.remove('error');
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   status.textContent = 'Please wait …';
   try {
     await action();

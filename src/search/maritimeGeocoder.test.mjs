@@ -4,6 +4,7 @@ import { createMaritimeGeocoder } from './maritimeGeocoder.js';
 import { createDefaultPlaceSearch } from './defaults.js';
 import { searchAndFlyTo, CANCELLED_SEARCH } from '../locations.js';
 import * as Cesium from 'cesium';
+import { bindFakeCesiumCamera } from '../testSupport/fakeCameraPort.mjs';
 
 const cases = [
   ['Oslo, Norway', 'Oslo, Norway', 'city-overview', 59.9133, 10.739],
@@ -71,6 +72,7 @@ for (const [query, label, mode, lat, lng] of cases) {
       scene: { globe: { ellipsoid: Cesium.Ellipsoid.WGS84 } },
       camera: { flyTo: (options) => flights.push(options) },
     };
+    bindFakeCesiumCamera(viewer);
     const result = await searchAndFlyTo(viewer, query, {
       placeSearch,
       recoverNearView: () =>
@@ -110,7 +112,7 @@ test('qualified, ambiguous and unknown names continue to the configured network 
   const placeSearch = createDefaultPlaceSearch({
     resolveApiKey: () => 'test-key',
     fetchImpl: async (url) => {
-      calls.push(new URL(url).searchParams.get('address'));
+      calls.push(new URL(url, 'http://localhost').searchParams.get('address'));
       return new Response(
         JSON.stringify({
           status: 'OK',

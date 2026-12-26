@@ -1,0 +1,236 @@
+import { SANTA_STOPS, christmasWindow, santaAt } from './route.js';
+const C = window.Cesium;
+const year = 2026;
+const windowTime = christmasWindow(year);
+const duration = windowTime.end - windowTime.start;
+const height = 4500;
+const speeds = [60, 300, 900, 1800];
+const $ = (id) => document.getElementById(id);
+let progress = 0,
+  playing = false,
+  speed = 300,
+  mode = 'orbit',
+  lastFrame = 0;
+let viewer, sleigh;
+const pos = (p, altitude = height) =>
+  C.Cartesian3.fromDegrees(p.lon, p.lat, altitude);
+const cities = $('city-select');
+SANTA_STOPS.forEach((stop, i) =>
+  cities.add(new Option(`${i + 1}. ${stop.name}`, i)),
+);
+function updatePanel() {
+  const p = santaAt(progress);
+  $('gifts').textContent = p.delivered.toLocaleString('en-US');
+  $('stops').textContent = `${p.reached} / ${SANTA_STOPS.length - 1}`;
+  $('city').textContent =
+    progress >= 1 ? 'Back at the North Pole' : `${p.current} → ${p.next}`;
+  $('scrub').value = Math.round(progress * 1000);
+  $('clock').textContent =
+    new Date(windowTime.start + progress * duration)
+      .toLocaleString('en-GB', {
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'UTC',
+      })
+      .toUpperCase() + ' UTC';
+  $('play').textContent = playing ? 'Ⅱ' : '▶';
+  $('play').setAttribute(
+    'aria-label',
+    playing ? 'Pause replay' : 'Play replay',
+  );
+  $('start').firstChild.textContent = playing
+    ? 'Pause replay '
+    : progress === 0 || progress >= 1
+      ? 'Watch 2026 replay '
+      : 'Resume replay ';
+}
+function cameraFor(p) {
+  if (!viewer || mode === 'orbit') return;
+  const frame = C.Transforms.eastNorthUpToFixedFrame(pos(p));
+  const distance = mode === 'chase' ? 55 : -4;
+  const eye = C.Matrix4.multiplyByPoint(
+    frame,
+    new C.Cartesian3(
+      -distance * Math.sin(p.heading),
+      -distance * Math.cos(p.heading),
+      mode === 'chase' ? 18 : 2,
+    ),
+    new C.Cartesian3(),
+  );
+  viewer.camera.setView({
+    destination: eye,
+    orientation: {
+      heading: p.heading,
+      pitch: mode === 'chase' ? -0.28 : -0.05,
+      roll: 0,
+    },
+  });
+}
+function draw() {
+  const p = santaAt(progress);
+  updatePanel();
+  if (!sleigh) return;
+  const position = pos(p);
+  sleigh.position = position;
+  sleigh.orientation = C.Transforms.headingPitchRollQuaternion(
+    position,
+    new C.HeadingPitchRoll(p.heading - Math.PI / 2, 0, 0),
+  );
+  cameraFor(p);
+  viewer.scene.requestRender();
+}
+function focus(global = false) {
+  if (!viewer) return;
+  const p = santaAt(progress);
+  mode = 'orbit';
+  document
+    .querySelectorAll('[data-mode]')
+    .forEach((el) => el.classList.toggle('selected', el.dataset.mode === mode));
+  viewer.camera.flyTo({
+    destination: pos(p, global ? 23000000 : 240000),
+    duration: 1.2,
+  });
+}
+function seek(value, center = false) {
+  progress = Math.max(0, Math.min(1, value));
+  lastFrame = performance.now();
+  draw();
+  if (center) focus();
+}
+function togglePlay() {
+  if (!playing && progress >= 1) seek(0, true);
+  playing = !playing;
+  lastFrame = performance.now();
+  updatePanel();
+}
+$('start').addEventListener('click', () => {
+  if (!playing && progress === 0) focus(true);
+  togglePlay();
+});
+$('play').addEventListener('click', togglePlay);
+$('scrub').addEventListener('input', (e) =>
+  seek(Number(e.target.value) / 1000, true),
+);
+$('prev').addEventListener('click', () =>
+  seek(
+    Math.max(0, santaAt(progress).reached - 1) / (SANTA_STOPS.length - 1),
+    true,
+  ),
+);
+$('next').addEventListener('click', () =>
+  seek(
+    Math.min(SANTA_STOPS.length - 1, santaAt(progress).reached + 1) /
+      (SANTA_STOPS.length - 1),
+    true,
+  ),
+);
+$('speed').addEventListener('click', () => {
+  speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
+  $('speed').textContent = `${speed}×`;
+});
+$('reset').addEventListener('click', () => focus(true));
+cities.addEventListener('change', () =>
+  seek(Number(cities.value) / (SANTA_STOPS.length - 1), true),
+);
+document.querySelectorAll('[data-mode]').forEach((button) =>
+  button.addEventListener('click', () => {
+    viewer?.camera.cancelFlight();
+    mode = button.dataset.mode;
+    document
+      .querySelectorAll('[data-mode]')
+      .forEach((el) => el.classList.toggle('selected', el === button));
+    if (mode === 'orbit') focus();
+    else draw();
+  }),
+);
+function tick(time) {
+  if (playing && lastFrame) {
+    progress = Math.min(
+      1,
+      progress + (Math.min(250, time - lastFrame) * speed) / duration,
+    );
+    if (progress >= 1) playing = false;
+    draw();
+  }
+  lastFrame = time;
+  requestAnimationFrame(tick);
+}
+async function startGlobe() {
+  try {
+    if (!C) throw new Error('3D library could not load');
+    C.Ion.defaultAccessToken = '';
+    window.CESIUM_BASE_URL = './cesium/';
+    viewer = new C.Viewer('globe', {
+      baseLayer: false,
+      terrainProvider: new C.EllipsoidTerrainProvider(),
+      animation: false,
+      timeline: false,
+      geocoder: false,
+      homeButton: false,
+      sceneModePicker: false,
+      baseLayerPicker: false,
+      navigationHelpButton: false,
+      infoBox: false,
+      selectionIndicator: false,
+      fullscreenButton: false,
+      requestRenderMode: true,
+    });
+    const imagery = await C.TileMapServiceImageryProvider.fromUrl(
+      './cesium/Assets/Textures/NaturalEarthII',
+    );
+    viewer.imageryLayers.addImageryProvider(imagery);
+    viewer.scene.globe.enableLighting = false;
+    viewer.scene.skyAtmosphere.show = true;
+    const route = [];
+    for (let i = 0; i < 1000; i++) route.push(pos(santaAt(i / 999), height));
+    viewer.entities.add({
+      polyline: {
+        positions: route,
+        width: 2,
+        material: new C.PolylineDashMaterialProperty({
+          color: C.Color.GOLD.withAlpha(0.85),
+        }),
+        arcType: C.ArcType.NONE,
+      },
+    });
+    sleigh = viewer.entities.add({
+      name: 'Santa — fictional flight',
+      position: pos(santaAt(0)),
+      model: {
+        uri: './santa-sleigh.glb',
+        minimumPixelSize: 48,
+        maximumScale: 2200,
+      },
+      point: {
+        pixelSize: 9,
+        color: C.Color.RED,
+        outlineColor: C.Color.WHITE,
+        outlineWidth: 2,
+        distanceDisplayCondition: new C.DistanceDisplayCondition(200000, 1e9),
+      },
+      label: {
+        text: 'SANTA · SIMULATION',
+        font: '15px sans-serif',
+        fillColor: C.Color.GOLD,
+        showBackground: true,
+        pixelOffset: new C.Cartesian2(0, -42),
+        distanceDisplayCondition: new C.DistanceDisplayCondition(100, 1e9),
+      },
+    });
+    viewer.camera.setView({
+      destination: C.Cartesian3.fromDegrees(15, 55, 23000000),
+    });
+    $('load-status').textContent = '3D globe ready · fictional replay';
+    draw();
+  } catch (error) {
+    $('load-status').textContent =
+      '3D globe unavailable on this device. Replay controls still show the fictional route.';
+    console.error('Santa globe startup:', error);
+  }
+}
+updatePanel();
+requestAnimationFrame(tick);
+void startGlobe();

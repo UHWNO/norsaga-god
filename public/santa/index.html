@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/santa/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102b36" />
+    <meta
+      name="description"
+      content="Merry Christmas from NorSaga. Explore Santa's fictional Christmas flight in 3D."
+    />
+    <title>Santa's Christmas Flight | NorSaga</title>
+    <meta property="og:title" content="Merry Christmas from NorSaga!" />
+    <meta
+      property="og:description"
+      content="Watch Santa’s fictional 2026 Christmas flight around the world in 3D."
+    />
+    <meta
+      property="og:image"
+      content="https://godseye.norsaga.com/santa/hero.jpg"
+    />
+    <meta property="og:url" content="https://godseye.norsaga.com/santa/" />
+    <link rel="icon" href="./favicon.png" />
+    <link rel="stylesheet" href="./cesium/Widgets/widgets.css" />
+    <link rel="stylesheet" href="./replay.css" />
+    <script src="./cesium/Cesium.js" defer></script>
+    <script type="module" src="./replay.js"></script>
+  </head>
+  <body>
+    <main class="experience">
+      <div
+        id="globe"
+        aria-label="Interactive 3D globe showing Santa's fictional flight"
+      ></div>
+      <header class="masthead">
+        <img src="./logo.png" alt="NorSaga" width="144" />
+        <div class="divider"></div>
+        <span>CHRISTMAS FLIGHT</span><span class="badge">2026 REPLAY</span>
+      </header>
+      <section class="flight-panel" aria-labelledby="title">
+        <p class="eyebrow"><span></span> NORTH POLE · SPECIAL FLIGHT</p>
+        <h1 id="title">Santa's<br />Christmas flight</h1>
+        <p class="intro">
+          A little Christmas magic from NorSaga. Explore a fictional flight
+          around the world.
+        </p>
+        <div class="rule"></div>
+        <div class="status-grid">
+          <div>
+            <small>IMAGINED GIFTS DELIVERED</small><strong id="gifts">0</strong>
+          </div>
+          <div>
+            <small>ROUTE PROGRESS</small><strong id="stops">0 / 37</strong>
+          </div>
+        </div>
+        <p id="city" class="city" aria-live="polite">Departing North Pole</p>
+        <label for="city-select">Jump to a city</label>
+        <select id="city-select"></select>
+        <div class="camera-buttons" aria-label="Camera views">
+          <button data-mode="orbit" class="selected">Orbit</button
+          ><button data-mode="chase">Chase</button
+          ><button data-mode="sleigh">Sleigh</button>
+        </div>
+        <button id="start" class="primary">
+          Watch 2026 replay <span aria-hidden="true">→</span>
+        </button>
+        <p id="load-status" role="status">Preparing 3D globe…</p>
+      </section>
+      <section class="timeline" aria-label="Replay controls">
+        <div class="timeline-top">
+          <span>CHRISTMAS EVE · UTC</span><time id="clock">24 DEC 10:00</time>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="1000"
+          value="0"
+          id="scrub"
+          aria-label="Flight progress"
+        />
+        <div class="timeline-bottom">
+          <button id="prev" aria-label="Previous city">‹</button
+          ><button id="play" class="play" aria-label="Play replay">▶</button
+          ><button id="next" aria-label="Next city">›</button
+          ><button id="speed">300×</button
+          ><button id="reset">Global view</button
+          ><span id="disclaimer">Fictional route and gift estimates</span>
+        </div>
+      </section>
+      <footer>
+        Happy holidays from NorSaga <span>· Map: Natural Earth</span>
+      </footer>
+    </main>
+  </body>
+</html>

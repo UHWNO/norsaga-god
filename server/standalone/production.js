@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import connect from 'connect';
 import sirv from 'sirv';
 import { localProviderPlugins } from '../providers/local.js';
+import { standaloneVoiceTools } from './voiceTools.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
 import { BROWSER_HEADERS } from '../../build/browser-security.js';
 import { readAuthConfig } from '../auth/config.js';
@@ -28,7 +29,11 @@ app.use(createAccessMiddleware(access));
 
 // Provider routes only. Local credential-writing endpoints remain unavailable
 // on the hosted application.
-for (const plugin of [...localProviderPlugins(), apiNotFoundPlugin()]) {
+const tools = standaloneVoiceTools();
+for (const plugin of [
+  ...localProviderPlugins({ realtime: { tools }, gemini: { tools } }),
+  apiNotFoundPlugin(),
+]) {
   plugin.configurePreviewServer?.({ middlewares: app, httpServer: server });
 }
 

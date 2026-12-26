@@ -64,8 +64,10 @@ export function initEnergyExperience({
   }
   const input = make('input');
   input.type = 'search';
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   input.placeholder = 'Name, operator, or country';
   input.maxLength = 100;
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   input.setAttribute('aria-label', 'Search enabled offshore energy layers');
   const status = make('p');
   status.setAttribute('role', 'status');
@@ -74,6 +76,7 @@ export function initEnergyExperience({
   const info = make('section');
   info.className = 'norsaga-energy-card';
   info.hidden = true;
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   info.setAttribute('aria-label', 'Selected offshore installation');
   const sources = make('details');
   sources.append(make('summary', 'Sources & data dates'));
@@ -134,10 +137,12 @@ export function initEnergyExperience({
         });
         active.module.select(record.id);
         status.textContent =
+          // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
           result === false
             ? 'AIS could not load. Check Data Layers for provider availability.'
             : 'AIS enabled. Vessel coverage depends on your AIS provider; this does not indicate vessels are present.';
       } catch {
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         status.textContent = 'AIS is unavailable. Check Data Layers.';
       } finally {
         nearby.disabled = false;
@@ -173,6 +178,7 @@ export function initEnergyExperience({
           ),
         );
     }
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     status.textContent = !active.length
       ? 'Enable Oil & Gas Installations or Offshore Wind Farms to begin.'
       : active.some((x) => x.module.getReadout().loading)

@@ -111,7 +111,10 @@ export function createAccessMiddleware(service, { development = false } = {}) {
     // manuals, panel documents and every provider route require a live session.
     if (
       isRead &&
-      (path === '/login.html' ||
+      (path === '/santa' ||
+        path === '/santa/' ||
+        /^\/santa\/[a-zA-Z0-9_./-]+$/.test(path) ||
+        path === '/login.html' ||
         path === '/norsaga/favicon.png' ||
         path === '/norsaga/access-logo.png' ||
         /^\/assets\/[a-zA-Z0-9_.-]+\.(js|css|woff2?|png|svg)$/.test(path) ||

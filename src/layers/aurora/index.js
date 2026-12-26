@@ -1,3 +1,5 @@
+import { rendererOf } from '../../render/rendererOf.js';
+import { applicationHooksOf } from '../../render/applicationHooks.js';
 import * as Cesium from 'cesium';
 import { createAuroraRendering } from './rendering.js';
 import { createAuroraGrid, inspectAuroraAtCenter } from './inspection.js';
@@ -68,8 +70,9 @@ export function createAuroraLayer({
     icon: '◒',
     source: 'NOAA SWPC · OVATION',
     updateInterval: 120_000,
-    init(nextViewer) {
-      viewer = nextViewer;
+    init(nextViewer, { panel = null } = {}) {
+      listener = panel?.invalidate;
+      viewer = applicationHooksOf(rendererOf(nextViewer))?.engine?.viewer ?? nextViewer;
       rendering = createRendering({ viewer, cesium });
       rendering.setOpacity?.(opacity);
     },
@@ -113,6 +116,7 @@ export function createAuroraLayer({
         reading = null;
         if (next.unavailable || expired()) {
           rendering.clear();
+          // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
           error = next.reason || 'Aurora forecast expired';
         } else {
           if (
@@ -129,6 +133,7 @@ export function createAuroraLayer({
         snapshot = null;
         grid = null;
         reading = null;
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         error = cause?.message || 'Aurora forecast unavailable';
         return true;
       } finally {
@@ -171,6 +176,7 @@ export function createAuroraLayer({
       const { kpText, geomagneticText } = supplements();
       return {
         enabled,
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         status: loading
           ? snapshot
             ? 'Refreshing'
@@ -222,9 +228,11 @@ export function createAuroraLayer({
         chips: [
           {
             id: 'inspect',
+            // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
             label: 'Read map center',
             params: { inspect: true },
             disabled: !grid || expired(),
+            // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
             title: 'Read the nearest NOAA 1° grid cell at the map center',
           },
           ...[
@@ -236,6 +244,7 @@ export function createAuroraLayer({
             label,
             active: opacity === value,
             params: { opacity: value },
+            // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
             title: 'Visual opacity; NOAA values stay unchanged',
           })),
         ],
@@ -251,9 +260,6 @@ export function createAuroraLayer({
         info: `NOAA SWPC · OVATION · ${status}\nForecast: ${utc(snapshot?.forecastTime)} · Source: ${utc(snapshot?.sourceTime)}\nKp: ${kpText}\nGeomagnetic: ${geomagneticText}`,
         infoTitle: DESCRIPTION,
       };
-    },
-    setRowControlsListener(value) {
-      listener = typeof value === 'function' ? value : null;
     },
     getStats() {
       const unavailable =

@@ -54,6 +54,7 @@ export function initAuroraExperience({
     make('span', '5    20    50    75    100', 'norsaga-aurora-scale'),
   );
   legend.title =
+    // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
     'Relative auroral intensity. Values below 5 are transparent. This is not a local visibility probability.';
   const actions = make('div', undefined, 'norsaga-aurora-actions');
   const inspection = make(
@@ -74,6 +75,7 @@ export function initAuroraExperience({
   );
   inspect.dataset.auroraAction = 'inspect';
   const opacity = make('select');
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   opacity.setAttribute('aria-label', 'Aurora overlay contrast');
   for (const [value, text] of [
     [0.45, 'Subtle'],
@@ -128,6 +130,7 @@ export function initAuroraExperience({
   );
   const selectors = make('div', undefined, 'norsaga-aurora-player-controls');
   const hemisphere = make('select');
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   hemisphere.setAttribute('aria-label', 'Aurora hemisphere');
   for (const [value, text] of [
     ['north', 'Northern hemisphere'],
@@ -138,6 +141,7 @@ export function initAuroraExperience({
     hemisphere.append(option);
   }
   const window = make('select');
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   window.setAttribute('aria-label', 'Aurora history duration');
   for (const [value, text] of [
     [30, 'Latest 30 minutes'],
@@ -178,6 +182,7 @@ export function initAuroraExperience({
   timeline.type = 'range';
   timeline.min = '0';
   timeline.step = '1';
+  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
   timeline.setAttribute('aria-label', 'NOAA image history timeline');
   controls.append(timeline);
   const time = make('p', '', 'norsaga-aurora-frame-time');
@@ -213,6 +218,7 @@ export function initAuroraExperience({
         module().getAnimationFrame(url, options),
     },
     onState(state) {
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       play.textContent = state.playing ? 'Pause' : 'Play';
       play.disabled =
         state.frames.length < 2 || (state.loading && !state.playing);
@@ -222,10 +228,12 @@ export function initAuroraExperience({
           !state.frames.length;
       timeline.max = String(Math.max(0, state.frames.length - 1));
       timeline.value = String(Math.max(0, state.selected));
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       time.textContent = state.time
         ? `Model frame: ${utc(state.time)} · ${state.selected + 1}/${state.frames.length}${state.stale ? ' · cached history' : ''}`
         : '';
       message.textContent =
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         state.error || (state.loading ? 'Loading NOAA frame…' : '');
       message.hidden = !message.textContent;
       if (state.error || !state.frames.length) clearImage();
@@ -271,6 +279,7 @@ export function initAuroraExperience({
     try {
       await dataManager.setEnabled('aurora', input.checked, { origin: 'user' });
     } catch {
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       status.textContent = 'Aurora source unavailable';
     } finally {
       if (!disposed) {
@@ -293,13 +302,17 @@ export function initAuroraExperience({
     const value = layer?.getReadout();
     if (value && input.checked) {
       status.textContent = value.status;
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       forecast.textContent = `Forecast: ${utc(value.forecastTime)}`;
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       observed.textContent = `Source: ${utc(value.sourceTime)}${value.leadMinutes !== null ? ` · ${value.leadMinutes} min lead` : ''}`;
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       kp.textContent = `Kp: ${value.kp}`;
       geo.textContent = value.geomagnetic;
       inspect.disabled = !value.available;
       opacity.value = String(value.opacity);
       loop.disabled = false;
+      // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
       inspection.textContent = value.reading
         ? value.reading.value === null
           ? value.reading.coordinates

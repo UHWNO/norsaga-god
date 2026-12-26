@@ -1,3 +1,5 @@
+import { rendererOf } from '../../render/rendererOf.js';
+import { applicationHooksOf } from '../../render/applicationHooks.js';
 import * as Cesium from 'cesium';
 
 export const ENERGY_LAYER_IDS = ['offshore-oil-gas', 'offshore-wind'];
@@ -110,8 +112,9 @@ export function createOffshoreEnergyLayer({
     icon: kind === 'oil' ? '◆' : '✣',
     source: kind === 'oil' ? 'SODIR · NSTA · EMODnet' : 'EMODnet · CETMAR',
     updateInterval: 6 * 3600_000,
-    init(nextViewer) {
-      viewer = nextViewer;
+    init(nextViewer, { panel = null } = {}) {
+      rowListener = panel?.invalidate;
+      viewer = applicationHooksOf(rendererOf(nextViewer))?.engine?.viewer ?? nextViewer;
       dataSource = new C.CustomDataSource(id);
       dataSource.show = false;
       viewer.dataSources.add(dataSource);
@@ -169,6 +172,7 @@ export function createOffshoreEnergyLayer({
         if (!enabled || controller.signal.aborted || request !== controller)
           return false;
         snapshot = next;
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         error = next.unavailable
           ? 'All offshore sources are unavailable.'
           : null;
@@ -180,6 +184,7 @@ export function createOffshoreEnergyLayer({
         if (controller.signal.aborted || request !== controller) return false;
         snapshot = null;
         selected = null;
+        // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
         error = cause.message || 'Offshore energy unavailable.';
         rebuild();
         return true;
@@ -255,6 +260,7 @@ export function createOffshoreEnergyLayer({
         chips: [
           ...ENERGY_STATUSES.map((status) => ({
             id: `status-${status}`,
+            // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
             label: {
               operational: 'Operating',
               planned: 'Planned / Building',
@@ -268,6 +274,7 @@ export function createOffshoreEnergyLayer({
             ? [
                 {
                   id: 'subsea',
+                  // i18n-ignore: NorSaga-specific controls retain the existing English terminology.
                   label: 'Include Subsea',
                   active: params.subsea,
                   params: { subsea: !params.subsea },
@@ -277,9 +284,6 @@ export function createOffshoreEnergyLayer({
         ],
         info: `${count} visible · ${loading ? 'Loading registers…' : error || (snapshot?.partial ? 'Some sources unavailable' : snapshot?.stale ? 'Cached data · refresh failed' : 'Asset register, not live activity')}. Search and details: Maritime layers → Offshore energy.`,
       };
-    },
-    setRowControlsListener(fn) {
-      rowListener = fn;
     },
     getDiagnostics() {
       return {

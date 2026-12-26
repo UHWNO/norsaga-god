@@ -1129,3 +1129,11 @@ test('access history shows expired sessions, removes records after 90 days and l
     undefined,
   );
 });
+
+test('public Santa replay assets do not grant access to protected pages or feeds', async (t) => {
+  const f = await fixture(t);
+  for (const path of ['/santa/', '/santa/replay.js', '/santa/cesium/Cesium.js', '/santa/santa-sleigh.glb']) assert.equal((await f.call(path)).status, 200);
+  for (const path of ['/api/vessels', '/api/access/status', '/santa/../api/vessels', '/santa/%2e%2e/api/vessels']) assert.equal((await f.call(path)).status, 401);
+  assert.equal((await f.call('/')).status, 302);
+  assert.equal((await f.call('/user-guide/godseye-user-guide.html')).status, 302);
+});
