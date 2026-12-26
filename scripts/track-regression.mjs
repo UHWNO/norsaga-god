@@ -474,6 +474,24 @@ async function main() {
             status: 'ready',
           }));
         }
+        // Nearby and mission views can warm unrelated public feeds in the
+        // background. Use their real empty snapshot shapes so provider
+        // outages do not affect the deterministic aircraft/satellite cases.
+        if (isAppRequest && url.pathname === '/api/fire-perimeters/inciweb/index') {
+          return Promise.resolve(jsonResponse([]));
+        }
+        if (isAppRequest && url.pathname === '/api/fire-perimeters') {
+          return Promise.resolve(jsonResponse({ rows: [], fetchedAt: Date.now(), stale: false }));
+        }
+        if (isAppRequest && /^\/api\/(?:transit|rail)\/feeds$/.test(url.pathname)) {
+          return Promise.resolve(jsonResponse({ feeds: [] }));
+        }
+        if (isAppRequest && /^\/api\/transit\/vehicles\/[^/]+$/.test(url.pathname)) {
+          return Promise.resolve(jsonResponse({ vehicles: [], fetchedAt: Date.now() }));
+        }
+        if (isAppRequest && /^\/api\/rail\/trains\/[^/]+$/.test(url.pathname)) {
+          return Promise.resolve(jsonResponse({ trains: [], fetchedAt: Date.now() }));
+        }
         // CelesTrak SATCAT, which the satellite classes read beside the TLEs.
         // An empty CSV (header only) keeps the run hermetic: the classes fall
         // back to names and groups, as they do when SATCAT is unavailable.
