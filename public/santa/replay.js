@@ -11,7 +11,8 @@ let progress = 0,
   speed = 300,
   mode = 'orbit',
   lastFrame = 0;
-let viewer, sleigh;
+let viewer, sleigh, routeLine, satellites;
+let showSatellites = true;
 const pos = (p, altitude = height) =>
   C.Cartesian3.fromDegrees(p.lon, p.lat, altitude);
 const cities = $('city-select');
@@ -24,6 +25,7 @@ function updatePanel() {
   $('stops').textContent = `${p.reached} / ${SANTA_STOPS.length - 1}`;
   $('city').textContent =
     progress >= 1 ? 'Back at the North Pole' : `${p.current} → ${p.next}`;
+  cities.value = String(p.reached);
   $('scrub').value = Math.round(progress * 1000);
   $('clock').textContent =
     new Date(windowTime.start + progress * duration)
@@ -47,27 +49,62 @@ function updatePanel() {
       ? 'Watch 2026 replay '
       : 'Resume replay ';
 }
-function cameraFor(p) {
-  if (!viewer || mode === 'orbit') return;
-  const frame = C.Transforms.eastNorthUpToFixedFrame(pos(p));
-  const distance = mode === 'chase' ? 55 : -4;
-  const eye = C.Matrix4.multiplyByPoint(
-    frame,
-    new C.Cartesian3(
-      -distance * Math.sin(p.heading),
-      -distance * Math.cos(p.heading),
-      mode === 'chase' ? 18 : 2,
-    ),
+function cameraFor(p, position) {
+  if (mode === 'orbit') return;
+  const frame = C.Transforms.eastNorthUpToFixedFrame(position);
+  const sin = Math.sin(p.heading);
+  const cos = Math.cos(p.heading);
+  // The model is about ten metres long; its reindeer extend in front of Santa.
+  // Place the sleigh camera in the passenger area, above and behind the team.
+  const chase = mode === 'chase';
+  const worldPoint = (forward, right, up) =>
+    C.Matrix4.multiplyByPoint(
+      frame,
+      new C.Cartesian3(
+        forward * sin + right * cos,
+        forward * cos - right * sin,
+        up,
+      ),
+      new C.Cartesian3(),
+    );
+  const eye = chase ? worldPoint(-18, 7, 8) : worldPoint(-2.7, 0, 2.6);
+  const target = chase ? worldPoint(0.5, 0, 0.9) : worldPoint(9, 0, 0.2);
+  const direction = C.Cartesian3.normalize(
+    C.Cartesian3.subtract(target, eye, new C.Cartesian3()),
     new C.Cartesian3(),
   );
-  viewer.camera.setView({
-    destination: eye,
-    orientation: {
-      heading: p.heading,
-      pitch: mode === 'chase' ? -0.28 : -0.05,
-      roll: 0,
-    },
+  const vertical = C.Matrix4.multiplyByPointAsVector(
+    frame,
+    C.Cartesian3.UNIT_Z,
+    new C.Cartesian3(),
+  );
+  const right = C.Cartesian3.cross(direction, vertical, new C.Cartesian3());
+  const up = C.Cartesian3.normalize(
+    C.Cartesian3.cross(right, direction, new C.Cartesian3()),
+    new C.Cartesian3(),
+  );
+  viewer.camera.setView({ destination: eye, orientation: { direction, up } });
+}
+function applyMode() {
+  document.querySelectorAll('[data-mode]').forEach((button) => {
+    const selected = button.dataset.mode === mode;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', selected);
   });
+  if (!viewer) return;
+  viewer.camera.cancelFlight();
+  viewer.scene.screenSpaceCameraController.enableInputs = mode === 'orbit';
+  viewer.camera.frustum.near = mode === 'sleigh' ? 0.1 : 1;
+  if (sleigh) {
+    sleigh.model.minimumPixelSize = mode === 'orbit' ? 48 : 0;
+    routeLine.show = mode === 'orbit';
+  }
+}
+function selectMode(next, global = false) {
+  mode = next;
+  applyMode();
+  draw();
+  if (mode === 'orbit') focus(global);
 }
 function draw() {
   const p = santaAt(progress);
@@ -79,73 +116,72 @@ function draw() {
     position,
     new C.HeadingPitchRoll(p.heading - Math.PI / 2, 0, 0),
   );
-  cameraFor(p);
+  cameraFor(p, position);
+  satellites?.update(
+    windowTime.start + progress * duration,
+    showSatellites,
+    mode,
+  );
   viewer.scene.requestRender();
 }
 function focus(global = false) {
   if (!viewer) return;
   const p = santaAt(progress);
-  mode = 'orbit';
-  document
-    .querySelectorAll('[data-mode]')
-    .forEach((el) => el.classList.toggle('selected', el.dataset.mode === mode));
+  viewer.camera.cancelFlight();
   viewer.camera.flyTo({
     destination: pos(p, global ? 23000000 : 240000),
+    orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 },
     duration: 1.2,
   });
 }
-function seek(value, center = false) {
+function seek(value) {
   progress = Math.max(0, Math.min(1, value));
   lastFrame = performance.now();
   draw();
-  if (center) focus();
+  if (mode === 'orbit') focus();
 }
 function togglePlay() {
-  if (!playing && progress >= 1) seek(0, true);
+  if (!playing && progress >= 1) seek(0);
   playing = !playing;
   lastFrame = performance.now();
   updatePanel();
 }
 $('start').addEventListener('click', () => {
-  if (!playing && progress === 0) focus(true);
+  if (!playing && progress === 0 && mode === 'orbit') focus(true);
   togglePlay();
 });
 $('play').addEventListener('click', togglePlay);
 $('scrub').addEventListener('input', (e) =>
-  seek(Number(e.target.value) / 1000, true),
+  seek(Number(e.target.value) / 1000),
 );
 $('prev').addEventListener('click', () =>
-  seek(
-    Math.max(0, santaAt(progress).reached - 1) / (SANTA_STOPS.length - 1),
-    true,
-  ),
+  seek(Math.max(0, santaAt(progress).reached - 1) / (SANTA_STOPS.length - 1)),
 );
 $('next').addEventListener('click', () =>
   seek(
     Math.min(SANTA_STOPS.length - 1, santaAt(progress).reached + 1) /
       (SANTA_STOPS.length - 1),
-    true,
   ),
 );
 $('speed').addEventListener('click', () => {
   speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
   $('speed').textContent = `${speed}×`;
 });
-$('reset').addEventListener('click', () => focus(true));
+$('reset').addEventListener('click', () => selectMode('orbit', true));
 cities.addEventListener('change', () =>
-  seek(Number(cities.value) / (SANTA_STOPS.length - 1), true),
+  seek(Number(cities.value) / (SANTA_STOPS.length - 1)),
 );
-document.querySelectorAll('[data-mode]').forEach((button) =>
-  button.addEventListener('click', () => {
-    viewer?.camera.cancelFlight();
-    mode = button.dataset.mode;
-    document
-      .querySelectorAll('[data-mode]')
-      .forEach((el) => el.classList.toggle('selected', el === button));
-    if (mode === 'orbit') focus();
-    else draw();
-  }),
-);
+document
+  .querySelectorAll('[data-mode]')
+  .forEach((button) =>
+    button.addEventListener('click', () => selectMode(button.dataset.mode)),
+  );
+$('satellites').addEventListener('click', () => {
+  showSatellites = !showSatellites;
+  $('satellites').classList.toggle('selected', showSatellites);
+  $('satellites').setAttribute('aria-pressed', showSatellites);
+  draw();
+});
 function tick(time) {
   if (playing && lastFrame) {
     progress = Math.min(
@@ -183,10 +219,11 @@ async function startGlobe() {
     );
     viewer.imageryLayers.addImageryProvider(imagery);
     viewer.scene.globe.enableLighting = false;
+    viewer.scene.globe.depthTestAgainstTerrain = true;
     viewer.scene.skyAtmosphere.show = true;
     const route = [];
     for (let i = 0; i < 1000; i++) route.push(pos(santaAt(i / 999), height));
-    viewer.entities.add({
+    routeLine = viewer.entities.add({
       polyline: {
         positions: route,
         width: 2,
@@ -223,12 +260,30 @@ async function startGlobe() {
     viewer.camera.setView({
       destination: C.Cartesian3.fromDegrees(15, 55, 23000000),
     });
+    applyMode();
     $('load-status').textContent = '3D globe ready · fictional replay';
     draw();
+    void startSatellites();
   } catch (error) {
     $('load-status').textContent =
       '3D globe unavailable on this device. Replay controls still show the fictional route.';
     console.error('Santa globe startup:', error);
+  }
+}
+async function startSatellites() {
+  try {
+    const { createReplaySatellites } = await import('./satellites.js');
+    satellites = createReplaySatellites(C, viewer);
+    $('satellites').disabled = false;
+    draw();
+  } catch (error) {
+    satellites?.destroy();
+    satellites = undefined;
+    $('satellites').disabled = true;
+    $('satellites').classList.remove('selected');
+    $('satellites').setAttribute('aria-pressed', 'false');
+    $('satellite-credit').textContent = 'Satellite orbits unavailable';
+    console.error('Santa satellite startup:', error);
   }
 }
 updatePanel();

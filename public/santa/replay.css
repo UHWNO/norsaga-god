@@ -40,10 +40,10 @@ body,
 }
 .masthead img {
   object-fit: contain;
-  max-height: 56px;
-  width: 144px;
+  max-height: 112px;
+  width: 288px;
   background: #0c2633;
-  padding: 6px 10px;
+  padding: 12px 20px;
   border-radius: 4px;
 }
 .divider {
@@ -62,9 +62,9 @@ body,
 .flight-panel {
   position: absolute;
   left: 24px;
-  top: 98px;
+  top: 148px;
   width: 340px;
-  max-height: calc(100% - 245px);
+  max-height: calc(100% - 295px);
   overflow: auto;
   padding: 25px 23px 18px;
   background: var(--panel);
@@ -173,6 +173,29 @@ button:focus-visible {
   background: var(--gold);
   border-color: var(--gold);
 }
+.selected:hover,
+.selected:focus-visible {
+  color: #132b33;
+  background: #f3d69b;
+}
+.satellite-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+}
+#satellites:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#satellite-credit {
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.35;
+}
+#satellite-credit a {
+  color: inherit;
+}
 .primary {
   display: flex;
   justify-content: space-between;
@@ -256,26 +279,51 @@ footer span {
 .cesium-credit-logoContainer {
   display: none !important;
 }
+@media (min-width: 721px) and (max-width: 1050px) {
+  #globe {
+    left: 375px;
+  }
+}
 @media (max-width: 720px) {
+  .experience {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto 123px;
+  }
+  #globe {
+    position: relative;
+    inset: auto;
+    min-height: 0;
+  }
   .masthead {
     top: 9px;
     left: 11px;
     right: 11px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     font-size: 9px;
     gap: 7px;
   }
   .masthead img {
-    width: 94px;
-    max-height: 39px;
+    grid-row: span 2;
+    width: 188px;
+    max-height: 78px;
+  }
+  .masthead .divider {
+    display: none;
+  }
+  .masthead > span:not(.badge) {
+    align-self: end;
   }
   .badge {
+    align-self: start;
+    justify-self: start;
+    margin-left: 0;
     padding: 6px;
   }
   .flight-panel {
-    left: 10px;
-    right: 10px;
-    top: auto;
-    bottom: 123px;
+    position: relative;
+    inset: auto;
+    margin: 0 10px;
     width: auto;
     max-height: 41vh;
     padding: 12px 14px;

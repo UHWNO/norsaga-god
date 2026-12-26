@@ -33,13 +33,16 @@
         aria-label="Interactive 3D globe showing Santa's fictional flight"
       ></div>
       <header class="masthead">
-        <img src="./logo.png" alt="NorSaga" width="144" />
+        <img src="./logo.png" alt="NorSaga" width="288" />
         <div class="divider"></div>
         <span>CHRISTMAS FLIGHT</span><span class="badge">2026 REPLAY</span>
       </header>
       <section class="flight-panel" aria-labelledby="title">
         <p class="eyebrow"><span></span> NORTH POLE · SPECIAL FLIGHT</p>
-        <h1 id="title">Santa's<br />Christmas flight</h1>
+        <h1 id="title">
+          Santa's<br />
+          Christmas flight
+        </h1>
         <p class="intro">
           A little Christmas magic from NorSaga. Explore a fictional flight
           around the world.
@@ -57,9 +60,24 @@
         <label for="city-select">Jump to a city</label>
         <select id="city-select"></select>
         <div class="camera-buttons" aria-label="Camera views">
-          <button data-mode="orbit" class="selected">Orbit</button
-          ><button data-mode="chase">Chase</button
-          ><button data-mode="sleigh">Sleigh</button>
+          <button data-mode="orbit" class="selected" aria-pressed="true">
+            Orbit</button
+          ><button data-mode="chase" aria-pressed="false">Chase</button
+          ><button data-mode="sleigh" aria-pressed="false">Sleigh</button>
+        </div>
+        <div class="satellite-controls">
+          <button id="satellites" class="selected" aria-pressed="true" disabled>
+            Satellites
+          </button>
+          <span id="satellite-credit"
+            >Estimated orbits ·
+            <a
+              href="https://celestrak.org/NORAD/elements/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >CelesTrak</a
+            ><br />24–26 Dec 2026 elements</span
+          >
         </div>
         <button id="start" class="primary">
           Watch 2026 replay <span aria-hidden="true">→</span>
