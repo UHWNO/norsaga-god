@@ -24,4 +24,6 @@ The initial complete suite ran 25,054 tests (24,953 passed, 93 failed, 8 skipped
 
 The production host's Node 24.24.0 staging build passed. Staged authentication and unauthenticated public-replay isolation passed. A production-entrypoint check used a consistent copy of the existing authentication database. Authenticated provider probes returned live BarentsWatch and AISStream records, the camera catalogue, NOAA OVATION forecast, and offshore oil and wind asset registers. A browser session enabled the three NorSaga maritime layers and the Santa layer, including the Oslo replay control. The public Santa URL is independent of the dashboard rollout.
 
-The email remains an unsent draft. Complete the final full-suite and deployment checks before treating the dashboard as released.
+Final complete Node 24.24.0 unit suite: 25,056 tests, 25,048 passed, 0 failed, 8 skipped. The hardware-backed browser tracking regression passed all 112 checks with zero failures or skips, using deterministic background-feed fixtures and the renderer height-query seam. Formatting, package boundaries, setup doctor, the production build on the host, authenticated staging and final runtime-only startup checks passed. The email remains an unsent draft.
+
+The release gate has passed; the protected production cutover and its live HTTP and authentication-isolation checks are the remaining deployment steps.
